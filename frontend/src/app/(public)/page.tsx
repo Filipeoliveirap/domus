@@ -40,7 +40,7 @@ const PLANOS = [
             'Contas a Pagar & Despesas',
             'Cobrança de Eventos (PIX/Cartão)',
             'Mural & Feed Social',
-            'Balancete Anual Contábil (12 meses)',
+            'Balancete Anual (Próprio & Consolidado)',
             'Campos Personalizados',
             'Até 2 Congregações Inclusas'
         ],
@@ -56,7 +56,7 @@ const PLANOS = [
             'Tudo do Plano Pro',
             'Até 600 pessoas ativas',
             'Até 5 congregações filhas inclusas',
-            'Balancete Consolidado Matriz/Filhas',
+            'Relatórios Contábeis Avançados',
             'Código de convite rápido para filiais',
             'Gestão multi-igreja integrada',
             'Suporte prioritário'
@@ -313,7 +313,7 @@ export default function LandingPage() {
                                     <td className={styles.tableCheck}><Check size={18} /></td>
                                 </tr>
                                 <tr>
-                                    <td>Balancete Anual Contábil (12 meses)</td>
+                                    <td>Balancete Anual (Próprio & Consolidado)</td>
                                     <td className={styles.tableDash}>—</td>
                                     <td className={styles.tableCheck}><Check size={18} /></td>
                                     <td className={styles.tableCheck}><Check size={18} /></td>
@@ -323,13 +323,6 @@ export default function LandingPage() {
                                     <td>Campos Personalizados</td>
                                     <td className={styles.tableDash}>—</td>
                                     <td className={styles.tableCheck}><Check size={18} /></td>
-                                    <td className={styles.tableCheck}><Check size={18} /></td>
-                                    <td className={styles.tableCheck}><Check size={18} /></td>
-                                </tr>
-                                <tr>
-                                    <td>Balancete Consolidado Matriz/Filhas</td>
-                                    <td className={styles.tableDash}>—</td>
-                                    <td className={styles.tableDash}>—</td>
                                     <td className={styles.tableCheck}><Check size={18} /></td>
                                     <td className={styles.tableCheck}><Check size={18} /></td>
                                 </tr>

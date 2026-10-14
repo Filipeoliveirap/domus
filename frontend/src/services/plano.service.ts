@@ -73,7 +73,7 @@ export async function buscarPlanosServidor(): Promise<PlanoServidor[]> {
                     'Contas a Pagar & Despesas',
                     'Inscrições Pagas via PIX/Cartão',
                     'Feed Social & Mural de Avisos',
-                    'Balancete Anual Contábil (12 meses)',
+                    'Balancete Anual (Próprio & Consolidado)',
                     'Campos Personalizados',
                     'Até 2 Congregações Inclusas'
                 ]
@@ -87,7 +87,7 @@ export async function buscarPlanosServidor(): Promise<PlanoServidor[]> {
                 featuresHabilitadas: ['FEED_SOCIAL', 'CONTAS_A_PAGAR', 'CHECKOUT_EVENTO', 'RELATORIOS_AVANCADOS', 'CAMPOS_PERSONALIZADOS'],
                 descricoesFeaturesHabilitadas: [
                     'Tudo do Plano Pro',
-                    'Balancete Consolidado Matriz/Filhas',
+                    'Relatórios Contábeis Avançados',
                     'Até 5 Congregações Inclusas'
                 ]
             },

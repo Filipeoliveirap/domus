@@ -9,7 +9,7 @@ describe('PlanosPage', () => {
         expect(screen.getByText('Pro')).toBeInTheDocument();
         expect(screen.getByText('Pro+')).toBeInTheDocument();
         expect(screen.getByText('Enterprise')).toBeInTheDocument();
-        expect(screen.getByText(/79,00/)).toBeInTheDocument();
-        expect(screen.getByText(/179,00/)).toBeInTheDocument();
+        expect(screen.getByText(/49,00/)).toBeInTheDocument();
+        expect(screen.getByText(/129,00/)).toBeInTheDocument();
     });
 });

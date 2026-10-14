@@ -38,19 +38,25 @@ public class AssinaturaService {
         int percentualPessoas = limitePessoas > 0 ? (int) Math.min(100, (totalPessoas * 100) / limitePessoas) : 0;
         int percentualCongregacoes = limiteCongregacoes > 0 ? (int) Math.min(100, (totalCongregacoes * 100) / limiteCongregacoes) : 0;
 
-        long diasRestantesTrial = 0;
+        LocalDateTime agora = LocalDateTime.now();
         LocalDateTime cicloExpiraEm = igreja.getTrialExpiraEm();
-        if (cicloExpiraEm == null && igreja.getCreatedAt() != null) {
-            cicloExpiraEm = igreja.getCreatedAt().plusDays(30);
+
+        // Se trialExpiraEm for nulo, assume 14 dias a partir da criação ou de agora
+        if (cicloExpiraEm == null) {
+            LocalDateTime base = igreja.getCreatedAt() != null ? igreja.getCreatedAt() : agora;
+            cicloExpiraEm = base.plusDays(14);
         }
 
-        Long diasRestantesCiclo = null;
-        if (cicloExpiraEm != null) {
-            long dias = Duration.between(LocalDateTime.now(), cicloExpiraEm).toDays();
-            diasRestantesCiclo = Math.max(0, dias);
-            if (igreja.getStatusAssinatura() == StatusAssinatura.TRIAL) {
-                diasRestantesTrial = diasRestantesCiclo;
-            }
+        Long diasRestantesCiclo = 0L;
+        if (cicloExpiraEm.isAfter(agora)) {
+            long diasCompletos = Duration.between(agora, cicloExpiraEm).toDays();
+            // Se resta fração de horas/minutos mas ainda não venceu, garante pelo menos 1 dia
+            diasRestantesCiclo = Math.max(1L, diasCompletos);
+        }
+
+        long diasRestantesTrial = 0L;
+        if (igreja.getStatusAssinatura() == StatusAssinatura.TRIAL) {
+            diasRestantesTrial = diasRestantesCiclo;
         }
 
         return new ResumoAssinaturaResponse(

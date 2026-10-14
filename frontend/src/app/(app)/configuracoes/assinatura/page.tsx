@@ -85,7 +85,7 @@ export default function ConfigAssinaturaPage() {
                         </h2>
                         {ehTrial && (
                             <p className={styles.statusTrial}>
-                                Status: Período de Testes ({resumo.diasRestantesTrial} dias restantes)
+                                Status: Período de Testes ({resumo.diasRestantesTrial} {resumo.diasRestantesTrial === 1 ? 'dia restante' : 'dias restantes'})
                             </p>
                         )}
                         {ehCancelada && (
@@ -94,7 +94,7 @@ export default function ConfigAssinaturaPage() {
                                 {resumo.cicloExpiraEm
                                     ? new Date(resumo.cicloExpiraEm).toLocaleDateString('pt-BR')
                                     : 'o término do ciclo'}{' '}
-                                ({resumo.diasRestantesCiclo ?? 0} dias restantes)
+                                ({resumo.diasRestantesCiclo ?? 0} {resumo.diasRestantesCiclo === 1 ? 'dia restante' : 'dias restantes'})
                             </p>
                         )}
                     </div>

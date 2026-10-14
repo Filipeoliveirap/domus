@@ -143,6 +143,8 @@ public class IgrejaService {
                 .emailContato(dados.emailContato())
                 .cnpj(dados.cnpj())
                 .telefoneContato(dados.telefoneContato())
+                .statusAssinatura(StatusAssinatura.TRIAL)
+                .trialExpiraEm(java.time.LocalDateTime.now().plusDays(14))
                 .build();
         igrejaRepository.save(igreja);
         log.info("Igreja criada. id={}, nome={}", igreja.getId(), igreja.getNome());

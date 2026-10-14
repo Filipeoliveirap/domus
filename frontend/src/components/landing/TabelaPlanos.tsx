@@ -44,7 +44,9 @@ export default function TabelaPlanos() {
 
               <div className={styles.precoBox}>
                 <span className={styles.cifrao}>R$</span>
-                <span className={styles.valor}>{p.valorMensal}</span>
+                <span className={styles.valor}>
+                  {p.valorMensal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                </span>
                 <span className={styles.periodo}>/mês</span>
               </div>
 

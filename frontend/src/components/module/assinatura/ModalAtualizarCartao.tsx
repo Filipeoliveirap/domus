@@ -55,9 +55,39 @@ export function ModalAtualizarCartao({ aoFechar, aoSucesso }: ModalAtualizarCart
         setSalvando(true)
         setErro(null)
         try {
-            // Em ambiente de teste/dev: tokeniza com prefixo tok_dev_ para simular atualização instantânea
-            const cardTokenGerado = `tok_dev_${digitos.slice(-4)}_${Date.now()}`
-            await atualizarCartaoAssinatura(cardTokenGerado)
+            let cardTokenFinal = `tok_dev_${digitos.slice(-4)}_${Date.now()}`
+            const publicKey = process.env.NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY
+
+            // Em produção: tokeniza contra a API oficial do Mercado Pago
+            if (publicKey && publicKey.trim() !== '') {
+                const [mes, anoCurto] = validade.split('/')
+                const anoCompleto = anoCurto.length === 2 ? `20${anoCurto}` : anoCurto
+
+                const resp = await fetch(`https://api.mercadopago.com/v1/card_tokens?public_key=${encodeURIComponent(publicKey.trim())}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        cardNumber: digitos,
+                        cardholder: { name: nomeTitular.trim().toUpperCase() },
+                        cardExpirationMonth: mes.trim(),
+                        cardExpirationYear: anoCompleto.trim(),
+                        securityCode: cvv.trim(),
+                    }),
+                })
+
+                if (resp.ok) {
+                    const data = await resp.json()
+                    if (data.id) {
+                        cardTokenFinal = data.id
+                    }
+                } else {
+                    const errData = await resp.json().catch(() => ({}))
+                    const msg = errData?.message || errData?.cause?.[0]?.description || 'Dados do cartão recusados pelo Mercado Pago.'
+                    throw new Error(msg)
+                }
+            }
+
+            await atualizarCartaoAssinatura(cardTokenFinal)
             aoSucesso()
         } catch (err: any) {
             setErro(err.message || 'Erro ao atualizar cartão.')

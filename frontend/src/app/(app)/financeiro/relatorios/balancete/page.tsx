@@ -38,16 +38,15 @@ export default function BalanceteAnualPage() {
   if (!autorizado) return <AcessoRestrito />
 
   return (
-    <FeatureGuard feature="RELATORIOS_AVANCADOS">
-      <div className={styles.pagina}>
-        <header className={styles.header}>
-          <h1 className={styles.titulo}>Balancete Anual</h1>
-          <div className={styles.seletorAno}>
-            <button className={styles.setaAno} aria-label="Ano anterior" onClick={() => setAno((a) => a - 1)}>‹</button>
-            <strong>{ano}</strong>
-            <button className={styles.setaAno} aria-label="Próximo ano" onClick={() => setAno((a) => a + 1)}>›</button>
-          </div>
-        </header>
+    <div className={styles.pagina}>
+      <header className={styles.header}>
+        <h1 className={styles.titulo}>Balancete Anual</h1>
+        <div className={styles.seletorAno}>
+          <button className={styles.setaAno} aria-label="Ano anterior" onClick={() => setAno((a) => a - 1)}>‹</button>
+          <strong>{ano}</strong>
+          <button className={styles.setaAno} aria-label="Próximo ano" onClick={() => setAno((a) => a + 1)}>›</button>
+        </div>
+      </header>
 
       {ehSede && (
         <div role="tablist" className={styles.abas}>
@@ -121,6 +120,5 @@ export default function BalanceteAnualPage() {
         )}
       </Transicao>
     </div>
-    </FeatureGuard>
   )
 }

@@ -17,19 +17,17 @@ export default function Page() {
   }
 
   return (
-    <FeatureGuard feature="CONTAS_A_PAGAR">
-      <Suspense
-        fallback={
-          <div className={styles.suspense}>
-            <Skeleton width="100%" height="60px" />
-            <Skeleton width="100%" height="100px" />
-            <Skeleton width="100%" height="200px" />
-          </div>
-        }
-      >
-        <ContasAPagarPage />
-      </Suspense>
-    </FeatureGuard>
+    <Suspense
+      fallback={
+        <div className={styles.suspense}>
+          <Skeleton width="100%" height="60px" />
+          <Skeleton width="100%" height="100px" />
+          <Skeleton width="100%" height="200px" />
+        </div>
+      }
+    >
+      <ContasAPagarPage />
+    </Suspense>
   )
 }
 

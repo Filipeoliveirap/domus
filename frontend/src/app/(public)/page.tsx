@@ -23,12 +23,12 @@ const PLANOS_DEFAULT = [
         pessoas: 'Até 50 pessoas ativas',
         cgs: '0 congregações (Solo)',
         recursos: [
+            'Todas as funcionalidades liberadas',
             'Membros, Células e Famílias',
-            'Ministérios & Escalas de Voluntários',
-            'Gestão de Cultos & Eventos',
-            'Dízimos & Ofertas Básicos',
-            'Alertas de Aniversariantes',
-            'Relatórios Financeiros Simples'
+            'Contas a Pagar & Dízimos',
+            'Gestão de Cultos & Inscrições',
+            'Balancete Anual Contábil (12 meses)',
+            'Feed Social da Comunidade'
         ],
     },
     {
@@ -38,13 +38,13 @@ const PLANOS_DEFAULT = [
         pessoas: 'Até 200 pessoas ativas',
         cgs: 'Até 2 congregações filhas',
         recursos: [
-            'Tudo do Plano Básico',
-            'Contas a Pagar & Despesas',
+            'Todas as funcionalidades liberadas',
+            'Até 200 pessoas ativas',
+            'Até 2 congregações filhas inclusas',
+            'Código de convite rápido para filiais',
             'Cobrança de Eventos (PIX/Cartão)',
-            'Mural & Feed Social',
-            'Balancete Anual (Próprio & Consolidado)',
-            'Campos Personalizados',
-            'Até 2 Congregações Inclusas'
+            'Balancete Próprio & Consolidado',
+            'Campos Personalizados'
         ],
         popular: true,
     },
@@ -55,12 +55,12 @@ const PLANOS_DEFAULT = [
         pessoas: 'Até 600 pessoas ativas',
         cgs: 'Até 5 congregações filhas',
         recursos: [
-            'Tudo do Plano Pro',
+            'Todas as funcionalidades liberadas',
             'Até 600 pessoas ativas',
             'Até 5 congregações filhas inclusas',
-            'Relatórios Contábeis Avançados',
-            'Código de convite rápido para filiais',
             'Gestão multi-igreja integrada',
+            'Relatórios Contábeis Avançados',
+            'Código de convite para filiais',
             'Suporte prioritário'
         ],
     },
@@ -320,35 +320,35 @@ export default function LandingPage() {
                                 </tr>
                                 <tr>
                                     <td>Contas a Pagar & Despesas</td>
-                                    <td className={styles.tableDash}>—</td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
                                     <td className={styles.tableCheck}><Check size={18} /></td>
                                     <td className={styles.tableCheck}><Check size={18} /></td>
                                     <td className={styles.tableCheck}><Check size={18} /></td>
                                 </tr>
                                 <tr>
                                     <td>Cobrança de Eventos (PIX/Cartão)</td>
-                                    <td className={styles.tableDash}>—</td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
                                     <td className={styles.tableCheck}><Check size={18} /></td>
                                     <td className={styles.tableCheck}><Check size={18} /></td>
                                     <td className={styles.tableCheck}><Check size={18} /></td>
                                 </tr>
                                 <tr>
                                     <td>Mural & Feed Social</td>
-                                    <td className={styles.tableDash}>—</td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
                                     <td className={styles.tableCheck}><Check size={18} /></td>
                                     <td className={styles.tableCheck}><Check size={18} /></td>
                                     <td className={styles.tableCheck}><Check size={18} /></td>
                                 </tr>
                                 <tr>
                                     <td>Balancete Anual (Próprio & Consolidado)</td>
-                                    <td className={styles.tableDash}>—</td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
                                     <td className={styles.tableCheck}><Check size={18} /></td>
                                     <td className={styles.tableCheck}><Check size={18} /></td>
                                     <td className={styles.tableCheck}><Check size={18} /></td>
                                 </tr>
                                 <tr>
                                     <td>Campos Personalizados</td>
-                                    <td className={styles.tableDash}>—</td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
                                     <td className={styles.tableCheck}><Check size={18} /></td>
                                     <td className={styles.tableCheck}><Check size={18} /></td>
                                     <td className={styles.tableCheck}><Check size={18} /></td>

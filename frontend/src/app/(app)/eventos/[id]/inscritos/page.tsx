@@ -501,9 +501,7 @@ export default function InscritosPage() {
         </>
       )}
 
-      <FeatureGuard feature="RELATORIOS_AVANCADOS" fallback={null}>
-        {relatorio && <CardsRelatorioEvento relatorio={relatorio} />}
-      </FeatureGuard>
+      {relatorio && <CardsRelatorioEvento relatorio={relatorio} />}
 
       {modalInscreverAberto && evento && (
         <ModalInscreverAlguem

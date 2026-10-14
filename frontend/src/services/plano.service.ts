@@ -53,12 +53,14 @@ export async function buscarPlanosServidor(): Promise<PlanoServidor[]> {
                 limitePessoas: 50,
                 limiteCongregacoes: 0,
                 valorMensal: 49,
-                featuresHabilitadas: [],
+                featuresHabilitadas: ['FEED_SOCIAL', 'CONTAS_A_PAGAR', 'CHECKOUT_EVENTO', 'RELATORIOS_AVANCADOS', 'CAMPOS_PERSONALIZADOS'],
                 descricoesFeaturesHabilitadas: [
+                    'Todas as funcionalidades liberadas',
                     'Membros, Células & Famílias',
-                    'Ministérios & Escalas de Voluntários',
+                    'Contas a Pagar & Dízimos',
                     'Gestão de Cultos & Eventos',
-                    'Dízimos & Ofertas Básicos'
+                    'Balancete Anual Contábil',
+                    'Feed Social da Comunidade'
                 ]
             },
             {
@@ -69,13 +71,13 @@ export async function buscarPlanosServidor(): Promise<PlanoServidor[]> {
                 valorMensal: 129,
                 featuresHabilitadas: ['FEED_SOCIAL', 'CONTAS_A_PAGAR', 'CHECKOUT_EVENTO', 'RELATORIOS_AVANCADOS', 'CAMPOS_PERSONALIZADOS'],
                 descricoesFeaturesHabilitadas: [
-                    'Tudo do Plano Básico',
-                    'Contas a Pagar & Despesas',
-                    'Inscrições Pagas via PIX/Cartão',
-                    'Feed Social & Mural de Avisos',
+                    'Todas as funcionalidades liberadas',
+                    'Até 200 pessoas ativas',
+                    'Até 2 congregações filhas inclusas',
+                    'Contas a Pagar & Dízimos',
+                    'Cobrança de Eventos (PIX/Cartão)',
                     'Balancete Anual (Próprio & Consolidado)',
-                    'Campos Personalizados',
-                    'Até 2 Congregações Inclusas'
+                    'Campos Personalizados'
                 ]
             },
             {
@@ -86,9 +88,12 @@ export async function buscarPlanosServidor(): Promise<PlanoServidor[]> {
                 valorMensal: 249,
                 featuresHabilitadas: ['FEED_SOCIAL', 'CONTAS_A_PAGAR', 'CHECKOUT_EVENTO', 'RELATORIOS_AVANCADOS', 'CAMPOS_PERSONALIZADOS'],
                 descricoesFeaturesHabilitadas: [
-                    'Tudo do Plano Pro',
+                    'Todas as funcionalidades liberadas',
+                    'Até 600 pessoas ativas',
+                    'Até 5 congregações filhas inclusas',
+                    'Gestão multi-igreja integrada',
                     'Relatórios Contábeis Avançados',
-                    'Até 5 Congregações Inclusas'
+                    'Suporte prioritário'
                 ]
             },
             {
@@ -99,9 +104,13 @@ export async function buscarPlanosServidor(): Promise<PlanoServidor[]> {
                 valorMensal: 449,
                 featuresHabilitadas: ['FEED_SOCIAL', 'CONTAS_A_PAGAR', 'CHECKOUT_EVENTO', 'RELATORIOS_AVANCADOS', 'CAMPOS_PERSONALIZADOS'],
                 descricoesFeaturesHabilitadas: [
-                    'Tudo do Plano Pro+',
-                    'Pessoas e Congregações Ilimitadas',
-                    'Suporte Prioritário Direto'
+                    'Todas as funcionalidades liberadas',
+                    'Pessoas e membros ilimitados',
+                    'Congregações e filiais ilimitadas',
+                    'Balancetes Consolidados e Matriz',
+                    'Cobrança de Eventos com Taxas Otimizadas',
+                    'Treinamento & Onboarding dedicado',
+                    'Gerente de conta e SLA garantido'
                 ]
             }
         ];

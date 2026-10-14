@@ -10,15 +10,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 class PlanoAssinaturaTest {
 
     @Test
-    @DisplayName("Plano BASICO deve custar R$ 49,00 com limite de 50 pessoas e 0 congregacoes")
+    @DisplayName("Plano BASICO deve custar R$ 49,00 com limite de 50 pessoas, 0 congregacoes e todas as features liberadas")
     void planoBasicoValores() {
         PlanoAssinatura plano = PlanoAssinatura.BASICO;
 
         assertThat(plano.getValorMensal()).isEqualByComparingTo(new BigDecimal("49.00"));
         assertThat(plano.getLimitePessoas()).isEqualTo(50);
         assertThat(plano.getLimiteCongregacoes()).isEqualTo(0);
-        assertThat(plano.temFeature(FeaturePlan.CONTAS_A_PAGAR)).isFalse();
-        assertThat(plano.temFeature(FeaturePlan.CHECKOUT_EVENTO)).isFalse();
+        assertThat(plano.temFeature(FeaturePlan.CONTAS_A_PAGAR)).isTrue();
+        assertThat(plano.temFeature(FeaturePlan.CHECKOUT_EVENTO)).isTrue();
+        assertThat(plano.temFeature(FeaturePlan.FEED_SOCIAL)).isTrue();
+        assertThat(plano.temFeature(FeaturePlan.RELATORIOS_AVANCADOS)).isTrue();
+        assertThat(plano.temFeature(FeaturePlan.CAMPOS_PERSONALIZADOS)).isTrue();
     }
 
     @Test

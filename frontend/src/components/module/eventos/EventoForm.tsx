@@ -740,16 +740,9 @@ export function EventoForm(props: EventoFormProps) {
                   </button>
                   <button
                     type="button"
-                    className={`${styles.segmentoBtn} ${tipoInscricao === 'PAGO' ? styles.segmentoAtivo : ''} ${!temCheckoutEvento ? styles.segmentoBloqueado : ''}`}
-                    onClick={() => {
-                      if (!temCheckoutEvento) {
-                        alert('Cobrança de eventos via PIX/Cartão é uma funcionalidade exclusiva do Plano Pro. Acesse Configurações > Assinatura para fazer o upgrade.')
-                        return
-                      }
-                      setValue('tipoInscricao', 'PAGO', { shouldValidate: true })
-                    }}
+                    className={`${styles.segmentoBtn} ${tipoInscricao === 'PAGO' ? styles.segmentoAtivo : ''}`}
+                    onClick={() => setValue('tipoInscricao', 'PAGO', { shouldValidate: true })}
                   >
-                    {!temCheckoutEvento && <Lock size={13} style={{ marginRight: 4, verticalAlign: 'text-bottom' }} />}
                     Pago
                   </button>
                 </div>

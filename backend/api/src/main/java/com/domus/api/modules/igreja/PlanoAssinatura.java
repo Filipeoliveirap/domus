@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.util.Set;
 
 public enum PlanoAssinatura {
-    BASICO("Básico", 50, 0, new BigDecimal("49.00"), Set.of()),
+    BASICO("Básico", 50, 0, new BigDecimal("49.00"), Set.of(FeaturePlan.values())),
     PRO("Pro", 200, 2, new BigDecimal("129.00"), Set.of(FeaturePlan.values())),
     PREMIUM("Premium", 200, 2, new BigDecimal("129.00"), Set.of(FeaturePlan.values())),
     PRO_PLUS("Pro+", 600, 5, new BigDecimal("249.00"), Set.of(FeaturePlan.values())),

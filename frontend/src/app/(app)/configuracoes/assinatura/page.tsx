@@ -3,7 +3,7 @@
 import React, { useState } from 'react'
 import Link from 'next/link'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ChevronRight, Sparkles, CheckCircle2, CreditCard, ArrowUpRight, AlertOctagon, AlertTriangle } from 'lucide-react'
+import { ChevronRight, Sparkles, CheckCircle2, CreditCard, ArrowUpRight, AlertOctagon, AlertTriangle, Lock } from 'lucide-react'
 import { CompartilharConviteCongregacao } from '@/components/common/CompartilharConviteCongregacao/CompartilharConviteCongregacao'
 import { obterResumoAssinatura } from '@/services/assinatura.service'
 import { buscarPlanosServidor } from '@/services/plano.service'
@@ -123,26 +123,46 @@ export default function ConfigAssinaturaPage() {
                         </div>
                     </div>
 
-                    <div className={styles.boxConsumo}>
-                        <div className={styles.consumoTopo}>
-                            <p className={styles.labelConsumo}>Congregações Vinculadas</p>
+                    {resumo.limiteCongregacoes > 0 ? (
+                        <div className={styles.boxConsumo}>
+                            <div className={styles.consumoTopo}>
+                                <p className={styles.labelConsumo}>Congregações Vinculadas</p>
+                            </div>
+                            <p className={styles.valorConsumo}>
+                                {resumo.totalCongregacoes} de {resumo.limiteCongregacoes} congregações
+                            </p>
+                            <div className={styles.barraProgressoBg}>
+                                <div
+                                    className={styles.barraProgressoFill}
+                                    style={{
+                                        width: `${resumo.percentualCongregacoes}%`,
+                                        background: resumo.percentualCongregacoes > 80 ? '#f59e0b' : 'var(--color-primary)'
+                                    }}
+                                ></div>
+                            </div>
                         </div>
-                        <p className={styles.valorConsumo}>
-                            {resumo.totalCongregacoes} de {resumo.limiteCongregacoes === 0 ? '0' : resumo.limiteCongregacoes} congregações
-                        </p>
-                        <div className={styles.barraProgressoBg}>
-                            <div
-                                className={styles.barraProgressoFill}
-                                style={{
-                                    width: `${resumo.percentualCongregacoes}%`,
-                                    background: resumo.percentualCongregacoes > 80 ? '#f59e0b' : 'var(--color-primary)'
-                                }}
-                            ></div>
+                    ) : (
+                        <div className={styles.boxBloqueado}>
+                            <div className={styles.bloqueadoHeader}>
+                                <Lock size={14} />
+                                <span>Congregações Filhas</span>
+                            </div>
+                            <p className={styles.bloqueadoTexto}>
+                                Exclusivo a partir do Plano Pro (até 2 congregações filhas inclusas).
+                            </p>
+                            <button
+                                type="button"
+                                onClick={() => setModalPlanoAberto(true)}
+                                className={styles.btnUpgradeInline}
+                            >
+                                <span>Fazer upgrade para liberar filiais</span>
+                                <ArrowUpRight size={14} />
+                            </button>
                         </div>
-                    </div>
+                    )}
                 </div>
 
-                {resumo.ehMatriz && (
+                {resumo.ehMatriz && resumo.limiteCongregacoes > 0 && (
                     <CompartilharConviteCongregacao
                         codigo="DOMUS-DEMO"
                         nomeMatriz="Igreja Sede"

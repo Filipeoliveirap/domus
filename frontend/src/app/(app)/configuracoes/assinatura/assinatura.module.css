@@ -245,6 +245,52 @@
   background: #fee2e2;
 }
 
+.boxBloqueado {
+  padding: 20px;
+  background: var(--color-bg-page, #f8fafc);
+  border: 1px dashed var(--color-border, #cbd5e1);
+  border-radius: var(--radius-md, 12px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+
+.bloqueadoHeader {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-muted, #64748b);
+  font-size: var(--font-size-xs, 11px);
+  font-weight: var(--font-weight-bold, 700);
+  text-transform: uppercase;
+}
+
+.bloqueadoTexto {
+  font-size: var(--font-size-sm, 13px);
+  color: var(--color-text-secondary, #475569);
+  line-height: 1.4;
+  margin: 0;
+}
+
+.btnUpgradeInline {
+  background: none;
+  border: none;
+  color: var(--color-primary, #2563eb);
+  font-size: var(--font-size-sm, 13px);
+  font-weight: var(--font-weight-semibold, 600);
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+}
+
+.btnUpgradeInline:hover {
+  text-decoration: underline;
+}
+
 @media (max-width: 768px) {
   .gridConsumo {
     grid-template-columns: 1fr;

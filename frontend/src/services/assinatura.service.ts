@@ -13,6 +13,8 @@ export interface ResumoAssinatura {
     limiteCongregacoes: number;
     percentualCongregacoes: number;
     ehMatriz: boolean;
+    cicloExpiraEm?: string | null;
+    diasRestantesCiclo?: number | null;
 }
 
 export async function obterResumoAssinatura(): Promise<ResumoAssinatura> {

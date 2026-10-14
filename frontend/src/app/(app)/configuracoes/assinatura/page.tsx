@@ -90,7 +90,11 @@ export default function ConfigAssinaturaPage() {
                         )}
                         {ehCancelada && (
                             <p className={styles.statusTrial} style={{ color: '#dc2626' }}>
-                                Status: Assinatura Cancelada (ativo até o término do ciclo)
+                                Status: Assinatura Cancelada • Acesso garantido até{' '}
+                                {resumo.cicloExpiraEm
+                                    ? new Date(resumo.cicloExpiraEm).toLocaleDateString('pt-BR')
+                                    : 'o término do ciclo'}{' '}
+                                ({resumo.diasRestantesCiclo ?? 0} dias restantes)
                             </p>
                         )}
                     </div>

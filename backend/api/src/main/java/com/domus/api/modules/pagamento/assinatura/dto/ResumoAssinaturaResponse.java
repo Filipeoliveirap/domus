@@ -4,6 +4,7 @@ import com.domus.api.modules.igreja.PlanoAssinatura;
 import com.domus.api.modules.igreja.StatusAssinatura;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 public record ResumoAssinaturaResponse(
     PlanoAssinatura plano,
@@ -17,5 +18,7 @@ public record ResumoAssinaturaResponse(
     long totalCongregacoes,
     int limiteCongregacoes,
     int percentualCongregacoes,
-    boolean ehMatriz
+    boolean ehMatriz,
+    LocalDateTime cicloExpiraEm,
+    Long diasRestantesCiclo
 ) {}

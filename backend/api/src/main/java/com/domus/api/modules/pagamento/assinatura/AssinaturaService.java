@@ -39,9 +39,18 @@ public class AssinaturaService {
         int percentualCongregacoes = limiteCongregacoes > 0 ? (int) Math.min(100, (totalCongregacoes * 100) / limiteCongregacoes) : 0;
 
         long diasRestantesTrial = 0;
-        if (igreja.getStatusAssinatura() == StatusAssinatura.TRIAL && igreja.getTrialExpiraEm() != null) {
-            long dias = Duration.between(LocalDateTime.now(), igreja.getTrialExpiraEm()).toDays();
-            diasRestantesTrial = Math.max(0, dias);
+        LocalDateTime cicloExpiraEm = igreja.getTrialExpiraEm();
+        if (cicloExpiraEm == null && igreja.getCreatedAt() != null) {
+            cicloExpiraEm = igreja.getCreatedAt().plusDays(30);
+        }
+
+        Long diasRestantesCiclo = null;
+        if (cicloExpiraEm != null) {
+            long dias = Duration.between(LocalDateTime.now(), cicloExpiraEm).toDays();
+            diasRestantesCiclo = Math.max(0, dias);
+            if (igreja.getStatusAssinatura() == StatusAssinatura.TRIAL) {
+                diasRestantesTrial = diasRestantesCiclo;
+            }
         }
 
         return new ResumoAssinaturaResponse(
@@ -56,7 +65,9 @@ public class AssinaturaService {
             totalCongregacoes,
             limiteCongregacoes,
             percentualCongregacoes,
-            igreja.getIgrejaMae() == null
+            igreja.getIgrejaMae() == null,
+            cicloExpiraEm,
+            diasRestantesCiclo
         );
     }
 

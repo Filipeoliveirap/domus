@@ -12,7 +12,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/igrejas/minha/assinatura")
+@RequestMapping({"/igrejas/minha/assinatura", "/api/igrejas/minha/assinatura"})
 @RequiredArgsConstructor
 public class AssinaturaController {
 

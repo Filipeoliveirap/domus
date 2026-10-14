@@ -1,41 +1,72 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
+import {
+    Sparkles,
+    Users,
+    Calendar,
+    DollarSign,
+    Check,
+    CheckCircle2,
+    ArrowRight
+} from 'lucide-react';
 import styles from './LandingPage.module.css';
 
 const PLANOS = [
     {
         id: 'BASICO',
         nome: 'Básico',
-        preco: '79',
-        pessoas: 'Até 60 pessoas ativas',
+        preco: '49',
+        pessoas: 'Até 50 pessoas ativas',
         cgs: '0 congregações (Solo)',
-        recursos: ['Pessoas & Células', 'Financeiro (Entradas/Saídas)', 'Eventos Simples'],
+        recursos: [
+            'Membros, Células e Famílias',
+            'Ministérios & Escalas de Voluntários',
+            'Gestão de Cultos & Eventos',
+            'Dízimos & Ofertas Básicos'
+        ],
     },
     {
         id: 'PRO',
         nome: 'Pro',
-        preco: '179',
-        pessoas: 'Até 300 pessoas ativas',
-        cgs: 'Até 3 congregações filhas',
-        recursos: ['Mural & Feed Social', 'Contas a Pagar', 'Cobrança de Eventos (PIX/Cartão)', 'Relatórios Avançados'],
+        preco: '129',
+        pessoas: 'Até 200 pessoas ativas',
+        cgs: 'Até 2 congregações filhas',
+        recursos: [
+            'Tudo do Plano Básico',
+            'Contas a Pagar & Despesas',
+            'Cobrança de Eventos (PIX/Cartão)',
+            'Mural & Feed Social',
+            'Balancete Anual Contábil (12 meses)',
+            'Campos Personalizados',
+            'Até 2 Congregações Inclusas'
+        ],
         popular: true,
     },
     {
         id: 'PRO_PLUS',
         nome: 'Pro+',
-        preco: '299',
-        pessoas: 'Até 800 pessoas ativas',
+        preco: '249',
+        pessoas: 'Até 600 pessoas ativas',
         cgs: 'Até 5 congregações filhas',
-        recursos: ['Todas as funcionalidades', 'Código de convite para 5 filhas', 'Avisos por e-mail'],
+        recursos: [
+            'Tudo do Plano Pro',
+            'Balancete Consolidado Matriz/Filhas',
+            'Até 5 congregações inclusas'
+        ],
     },
     {
         id: 'ENTERPRISE',
         nome: 'Enterprise',
-        preco: '499',
+        preco: '449',
         pessoas: 'Pessoas ilimitadas',
         cgs: 'Congregações ilimitadas',
-        recursos: ['Todas as funcionalidades', 'Congregações ilimitadas', 'Gerente dedicado & SLA'],
+        recursos: [
+            'Todas as funcionalidades',
+            'Pessoas e congregações ilimitadas',
+            'Suporte prioritário direto'
+        ],
     },
 ];
 
@@ -45,7 +76,17 @@ export default function LandingPage() {
             {/* Header */}
             <header className={styles.header}>
                 <nav className={styles.navContainer}>
-                    <div className={styles.logo}>DOMUS</div>
+                    <Link href="/" className={styles.logo}>
+                        <Image
+                            src="/images/logo2.png"
+                            alt="Domus"
+                            width={24}
+                            height={38}
+                            priority
+                            className={styles.logoImg}
+                        />
+                        <span className={styles.logoText}>Domus</span>
+                    </Link>
                     <div className={styles.navLinks}>
                         <a href="#recursos" className={styles.navLink}>Funcionalidades</a>
                         <a href="#planos" className={styles.navLink}>Preços</a>
@@ -62,7 +103,8 @@ export default function LandingPage() {
                     <div className={styles.heroContainer}>
                         <div>
                             <div className={styles.heroBadge}>
-                                ✨ Gestão Eclesial Moderna
+                                <Sparkles size={14} aria-hidden="true" />
+                                <span>Gestão Eclesial Moderna</span>
                             </div>
                             <h1 className={styles.heroTitle}>
                                 Domus: <span className={styles.heroTitleItalic}>tecnologia</span> a serviço da fé.
@@ -81,14 +123,18 @@ export default function LandingPage() {
                         </div>
 
                         <div>
-                            <div className={styles.bentoCard}>
-                                <h3>Resumo da Igreja</h3>
-                                <p style={{ fontSize: '2rem', fontWeight: 'bold', color: 'var(--color-primary)' }}>
+                            <div className={styles.metricCard}>
+                                <div className={styles.metricHeader}>
+                                    <h3 className={styles.metricTitulo}>Resumo da Igreja</h3>
+                                    <span className={styles.metricBadge}>Ao vivo</span>
+                                </div>
+                                <p className={styles.metricValor}>
                                     142 Membros
                                 </p>
-                                <p style={{ color: 'var(--color-success)', fontWeight: 'bold' }}>
-                                    ✓ Financeiro em Dia
-                                </p>
+                                <div className={styles.metricFooter}>
+                                    <CheckCircle2 size={16} aria-hidden="true" />
+                                    <span>Financeiro em dia</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -105,21 +151,27 @@ export default function LandingPage() {
 
                     <div className={styles.bentoGrid}>
                         <div className={styles.bentoLarge}>
-                            <div className={styles.cardIcon}>👥</div>
+                            <div className={styles.cardIcon}>
+                                <Users size={24} aria-hidden="true" />
+                            </div>
                             <h3>Gestão de Membros & Células</h3>
                             <p className={styles.sectionSubtitle}>
                                 Acompanhe a jornada de cada pessoa na sua comunidade com ficha cadastral, histórico de batismo e organização de células.
                             </p>
                         </div>
                         <div className={styles.bentoCard}>
-                            <div className={styles.cardIcon}>📅</div>
+                            <div className={styles.cardIcon}>
+                                <Calendar size={24} aria-hidden="true" />
+                            </div>
                             <h3>Eventos & Escalas</h3>
                             <p className={styles.sectionSubtitle}>
                                 Organize cultos, conferências e inscrições de forma simples e intuitiva.
                             </p>
                         </div>
                         <div className={styles.bentoCard}>
-                            <div className={styles.cardIcon}>💰</div>
+                            <div className={styles.cardIcon}>
+                                <DollarSign size={24} aria-hidden="true" />
+                            </div>
                             <h3>Finanças Transparentes</h3>
                             <p className={styles.sectionSubtitle}>
                                 Controle entradas, saídas e relatórios para tesouraria com segurança.
@@ -153,7 +205,10 @@ export default function LandingPage() {
                                     <ul className={styles.planList}>
                                         {p.recursos.map((rec, i) => (
                                             <li key={i} className={styles.planItem}>
-                                                <span className={styles.checkIcon}>✓</span> {rec}
+                                                <span className={styles.checkIcon}>
+                                                    <Check size={14} aria-hidden="true" />
+                                                </span>{' '}
+                                                {rec}
                                             </li>
                                         ))}
                                     </ul>
@@ -162,7 +217,7 @@ export default function LandingPage() {
                                     href={`/cadastro?plano=${p.id}`}
                                     className={p.popular ? styles.btnPrimary : styles.btnSecondary}
                                 >
-                                    Testar 14 dias grátis
+                                    <span>Testar 14 dias grátis</span>
                                 </Link>
                             </div>
                         ))}
@@ -186,38 +241,87 @@ export default function LandingPage() {
                             <tbody>
                                 <tr>
                                     <td>Pessoas Ativas</td>
-                                    <td>Até 60</td>
-                                    <td>Até 300</td>
-                                    <td>Até 800</td>
+                                    <td>Até 50</td>
+                                    <td>Até 200</td>
+                                    <td>Até 600</td>
                                     <td>Ilimitado</td>
                                 </tr>
                                 <tr>
                                     <td>Congregações Filhas</td>
                                     <td>0 (Solo)</td>
-                                    <td>Até 3</td>
+                                    <td>Até 2</td>
                                     <td>Até 5</td>
                                     <td>Ilimitado</td>
                                 </tr>
                                 <tr>
+                                    <td>Membros, Células e Famílias</td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
+                                </tr>
+                                <tr>
+                                    <td>Ministérios & Escalas de Voluntários</td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
+                                </tr>
+                                <tr>
+                                    <td>Gestão de Cultos & Eventos</td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
+                                </tr>
+                                <tr>
+                                    <td>Dízimos & Ofertas Básicos</td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
+                                </tr>
+                                <tr>
+                                    <td>Contas a Pagar & Despesas</td>
+                                    <td className={styles.tableDash}>—</td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
+                                </tr>
+                                <tr>
+                                    <td>Cobrança de Eventos (PIX/Cartão)</td>
+                                    <td className={styles.tableDash}>—</td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
+                                </tr>
+                                <tr>
                                     <td>Mural & Feed Social</td>
-                                    <td>—</td>
-                                    <td>✓</td>
-                                    <td>✓</td>
-                                    <td>✓</td>
+                                    <td className={styles.tableDash}>—</td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
                                 </tr>
                                 <tr>
-                                    <td>Contas a Pagar</td>
-                                    <td>—</td>
-                                    <td>✓</td>
-                                    <td>✓</td>
-                                    <td>✓</td>
+                                    <td>Balancete Anual Contábil (12 meses)</td>
+                                    <td className={styles.tableDash}>—</td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
                                 </tr>
                                 <tr>
-                                    <td>Checkout PIX/Cartão em Eventos</td>
-                                    <td>—</td>
-                                    <td>✓</td>
-                                    <td>✓</td>
-                                    <td>✓</td>
+                                    <td>Campos Personalizados</td>
+                                    <td className={styles.tableDash}>—</td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
+                                </tr>
+                                <tr>
+                                    <td>Balancete Consolidado Matriz/Filhas</td>
+                                    <td className={styles.tableDash}>—</td>
+                                    <td className={styles.tableDash}>—</td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
+                                    <td className={styles.tableCheck}><Check size={18} /></td>
                                 </tr>
                             </tbody>
                         </table>
@@ -229,7 +333,16 @@ export default function LandingPage() {
             <footer className={styles.footer}>
                 <div className={styles.footerContainer}>
                     <div>
-                        <div className={styles.logo}>DOMUS</div>
+                        <div className={styles.logo}>
+                            <Image
+                                src="/images/logo2.png"
+                                alt="Domus"
+                                width={24}
+                                height={32}
+                                className={styles.footerLogo}
+                            />
+                            <span className={styles.logoText}>Domus</span>
+                        </div>
                         <p className={styles.sectionSubtitle} style={{ marginTop: '0.5rem' }}>
                             Tecnologia a serviço da fé.
                         </p>

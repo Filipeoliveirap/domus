@@ -3,28 +3,49 @@
 .header {
   position: sticky;
   top: 0;
-  z-index: var(--z-topbar, 20);
-  background-color: var(--color-bg-glass, rgba(255, 255, 255, 0.85));
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  z-index: 100;
+  background-color: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--color-border);
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
   transition: var(--transition-fast, 150ms ease);
 }
 
 .navContainer {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 1.25rem 2rem;
+  padding: 0.85rem 2rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
 .logo {
-  font-size: 1.5rem;
-  font-weight: var(--font-weight-extrabold, 800);
-  color: var(--color-primary, #2563EB);
-  letter-spacing: -0.04em;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+}
+
+.logoImg {
+  height: 36px;
+  width: auto;
+  max-height: 36px;
+  object-fit: contain;
+}
+
+.logoText {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--color-primary-dark, #004ac6);
+  letter-spacing: -0.03em;
+}
+
+.footerLogo {
+  height: 32px;
+  width: auto;
+  object-fit: contain;
 }
 
 .navLinks {
@@ -266,16 +287,84 @@
 }
 
 .cardIcon {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-md);
-  background-color: var(--color-primary-light);
-  color: var(--color-primary);
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md, 10px);
+  background-color: var(--color-primary-light, #eff6ff);
+  color: var(--color-primary, #2563eb);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.5rem;
   margin-bottom: 1.25rem;
+}
+
+.metricCard {
+  background-color: var(--color-bg-white, #ffffff);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: var(--radius-lg, 16px);
+  padding: 2.25rem;
+  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.metricHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.metricTitulo {
+  font-size: var(--font-size-sm, 13px);
+  font-weight: var(--font-weight-semibold, 600);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted, #64748b);
+  margin: 0;
+}
+
+.metricBadge {
+  font-size: var(--font-size-xs, 11px);
+  font-weight: var(--font-weight-bold, 700);
+  color: var(--color-primary, #2563eb);
+  background: var(--color-primary-light, #eff6ff);
+  padding: 3px 8px;
+  border-radius: var(--radius-full, 9999px);
+}
+
+.metricValor {
+  font-size: 2.5rem;
+  font-weight: var(--font-weight-extrabold, 800);
+  color: var(--color-text-primary, #0f172a);
+  letter-spacing: -0.03em;
+  margin: 0;
+  line-height: 1;
+}
+
+.metricFooter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--font-size-sm, 13px);
+  font-weight: var(--font-weight-semibold, 600);
+  color: var(--color-success-text, #16a34a);
+  background: var(--color-success-bg, #f0fdf4);
+  padding: 8px 12px;
+  border-radius: var(--radius-md, 8px);
+  width: fit-content;
+}
+
+.tableCheck {
+  color: var(--color-primary, #2563eb);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tableDash {
+  color: var(--color-text-muted, #94a3b8);
+  font-weight: 500;
 }
 
 /* ─── Planos Cards ────────────────────────────────────────── */

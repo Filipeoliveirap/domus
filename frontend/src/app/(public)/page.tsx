@@ -107,6 +107,8 @@ export default function LandingPage() {
     const basico = planosServidor.find(s => s.id === 'BASICO');
     const pro = planosServidor.find(s => s.id === 'PRO');
     const proPlus = planosServidor.find(s => s.id === 'PRO_PLUS');
+
+    return (
         <div className={styles.page}>
             {/* Header */}
             <header className={styles.header}>

@@ -26,8 +26,13 @@ Você avisa o que fez; o autor testa, aprova ou corrige.
 
 ## Sessão típica (TL;DR)
 
-1. Autor pede feature.
-2. Você roda o `WORKFLOW.md` (Fase 0 → Fase 8).
+1. Autor pede feature ou task.
+2. Disparar a skill `/domus-task <descrição>` (ou seguir `WORKFLOW.md`).
+3. Agentes debatem (PM, Tech Lead, Design, QA) e apresentam Gate 1.
+4. Plano atômico gerado em worktree (Gate 2).
+5. Execução TDD com subagentes (`@dev-back`, `@dev-front`, `@dev-database`).
+6. Bateria de revisão em 3 rodadas (Gate 3).
+7. Documentação via `@dev-docs` e release via `@dev-release`.
 3. Você consulta **`docs/agents/issue-tracker.md`** antes de criar contexto novo.
 4. Você consulta **`docs/agents/domain.md`** antes de criar ADR/contexto novo.
 5. Você consulta **`docs/design-guidelines.md`** antes de desenhar/UX/UI.

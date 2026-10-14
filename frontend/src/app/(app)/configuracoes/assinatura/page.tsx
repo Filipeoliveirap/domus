@@ -1,56 +1,206 @@
-'use client';
+'use client'
 
-import styles from './assinatura.module.css';
+import React, { useState } from 'react'
+import Link from 'next/link'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { ChevronRight, Sparkles, CheckCircle2, CreditCard, ArrowUpRight, AlertOctagon, AlertTriangle } from 'lucide-react'
+import { CompartilharConviteCongregacao } from '@/components/common/CompartilharConviteCongregacao/CompartilharConviteCongregacao'
+import { obterResumoAssinatura } from '@/services/assinatura.service'
+import { buscarPlanosServidor } from '@/services/plano.service'
+import { ModalAlterarPlano } from '@/components/module/assinatura/ModalAlterarPlano'
+import { ModalAtualizarCartao } from '@/components/module/assinatura/ModalAtualizarCartao'
+import { ModalCancelarAssinatura } from '@/components/module/assinatura/ModalCancelarAssinatura'
+import styles from './assinatura.module.css'
 
 export default function ConfigAssinaturaPage() {
+    const queryClient = useQueryClient()
+    const [modalPlanoAberto, setModalPlanoAberto] = useState(false)
+    const [modalCartaoAberto, setModalCartaoAberto] = useState(false)
+    const [modalCancelarAberto, setModalCancelarAberto] = useState(false)
+
+    const { data: resumo, isLoading: carregandoResumo } = useQuery({
+        queryKey: ['assinatura-resumo'],
+        queryFn: obterResumoAssinatura,
+        staleTime: 1000 * 60 * 5,
+    })
+
+    const { data: planos = [] } = useQuery({
+        queryKey: ['planos-servidor'],
+        queryFn: buscarPlanosServidor,
+        staleTime: 1000 * 60 * 30,
+    })
+
+    const handleAtualizacaoSucesso = () => {
+        queryClient.invalidateQueries({ queryKey: ['assinatura-resumo'] })
+        setModalPlanoAberto(false)
+        setModalCartaoAberto(false)
+        setModalCancelarAberto(false)
+    }
+
+    if (carregandoResumo) {
+        return (
+            <div className={styles.container}>
+                <p style={{ padding: '32px', textAlign: 'center', color: 'var(--color-text-secondary)' }}>
+                    Carregando dados da assinatura...
+                </p>
+            </div>
+        )
+    }
+
+    if (!resumo) {
+        return (
+            <div className={styles.container}>
+                <p style={{ padding: '32px', textAlign: 'center', color: 'var(--color-danger)' }}>
+                    Não foi possível carregar as informações de assinatura.
+                </p>
+            </div>
+        )
+    }
+
+    const ehTrial = resumo.status === 'TRIAL'
+    const ehCancelada = resumo.status === 'CANCELADA'
+
     return (
         <div className={styles.container}>
-            <h1 className={styles.titulo}>Minha Assinatura Domus</h1>
+            <nav className={styles.breadcrumb} aria-label="breadcrumb">
+                <Link href="/inicio" className={styles.breadcrumbLink}>Início</Link>
+                <ChevronRight size={14} className={styles.breadcrumbSep} />
+                <Link href="/configuracoes" className={styles.breadcrumbLink}>Configurações</Link>
+                <ChevronRight size={14} className={styles.breadcrumbSep} />
+                <span className={styles.breadcrumbAtual}>Assinatura</span>
+            </nav>
+
+            <header className={styles.cabecalho}>
+                <h1 className={styles.titulo}>Minha Assinatura Domus</h1>
+                <p className={styles.subtitulo}>
+                    Gerencie o plano da sua igreja, dados de faturamento e limites de utilização.
+                </p>
+            </header>
 
             <div className={styles.card}>
                 <div className={styles.cabecalhoPlano}>
-                    <div>
+                    <div className={styles.planoInfo}>
                         <span className={styles.badgePlano}>
+                            <Sparkles size={13} aria-hidden="true" />
                             Plano Atual
                         </span>
-                        <h2 className={styles.nomePlano}>Pro (R$ 179,00 / mês)</h2>
-                        <p className={styles.statusTrial}>Status: TRIAL (11 dias restantes)</p>
+                        <h2 className={styles.nomePlano}>
+                            {resumo.nomePlano} (R$ {resumo.valorMensal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} / mês)
+                        </h2>
+                        {ehTrial && (
+                            <p className={styles.statusTrial}>
+                                Status: Período de Testes ({resumo.diasRestantesTrial} dias restantes)
+                            </p>
+                        )}
+                        {ehCancelada && (
+                            <p className={styles.statusTrial} style={{ color: '#dc2626' }}>
+                                Status: Assinatura Cancelada (ativo até o término do ciclo)
+                            </p>
+                        )}
                     </div>
-                    <span className={styles.badgeEmDia}>
-                        Em dia
+                    <span className={ehCancelada ? styles.badgeCancelada : styles.badgeEmDia}>
+                        {ehCancelada ? <AlertTriangle size={14} /> : <CheckCircle2 size={14} aria-hidden="true" />}
+                        {ehCancelada ? 'Cancelada' : 'Em dia'}
                     </span>
                 </div>
 
                 <div className={styles.gridConsumo}>
                     <div className={styles.boxConsumo}>
-                        <p className={styles.labelConsumo}>Consumo de Pessoas Ativas</p>
-                        <p className={styles.valorConsumo}>142 de 300 pessoas</p>
+                        <div className={styles.consumoTopo}>
+                            <p className={styles.labelConsumo}>Consumo de Pessoas Ativas</p>
+                        </div>
+                        <p className={styles.valorConsumo}>
+                            {resumo.totalPessoas} de {resumo.limitePessoas === 99999 ? 'Ilimitadas' : resumo.limitePessoas} pessoas
+                        </p>
                         <div className={styles.barraProgressoBg}>
-                            <div className={styles.barraProgressoFill} style={{ width: '47%' }}></div>
+                            <div
+                                className={styles.barraProgressoFill}
+                                style={{
+                                    width: `${resumo.percentualPessoas}%`,
+                                    background: resumo.percentualPessoas > 80 ? '#f59e0b' : 'var(--color-primary)'
+                                }}
+                            ></div>
                         </div>
                     </div>
 
                     <div className={styles.boxConsumo}>
-                        <p className={styles.labelConsumo}>Congregações Vinculadas</p>
-                        <p className={styles.valorConsumo}>1 de 3 congregações</p>
+                        <div className={styles.consumoTopo}>
+                            <p className={styles.labelConsumo}>Congregações Vinculadas</p>
+                        </div>
+                        <p className={styles.valorConsumo}>
+                            {resumo.totalCongregacoes} de {resumo.limiteCongregacoes === 0 ? '0' : resumo.limiteCongregacoes} congregações
+                        </p>
                         <div className={styles.barraProgressoBg}>
-                            <div className={styles.barraProgressoFill} style={{ width: '33%' }}></div>
+                            <div
+                                className={styles.barraProgressoFill}
+                                style={{
+                                    width: `${resumo.percentualCongregacoes}%`,
+                                    background: resumo.percentualCongregacoes > 80 ? '#f59e0b' : 'var(--color-primary)'
+                                }}
+                            ></div>
                         </div>
                     </div>
                 </div>
 
+                {resumo.ehMatriz && (
+                    <CompartilharConviteCongregacao
+                        codigo="DOMUS-DEMO"
+                        nomeMatriz="Igreja Sede"
+                    />
+                )}
+
                 <div className={styles.botoesAcao}>
-                    <button className={styles.btnPrimary}>
-                        Alterar Plano
+                    <button
+                        type="button"
+                        onClick={() => setModalPlanoAberto(true)}
+                        className={styles.btnPrimary}
+                    >
+                        <span>Alterar Plano</span>
+                        <ArrowUpRight size={16} />
                     </button>
-                    <button className={styles.btnSecondary}>
-                        Atualizar Cartão de Crédito
+                    <button
+                        type="button"
+                        onClick={() => setModalCartaoAberto(true)}
+                        className={styles.btnSecondary}
+                    >
+                        <CreditCard size={16} />
+                        <span>Atualizar Cartão de Crédito</span>
                     </button>
-                    <button className={styles.btnDanger}>
-                        Cancelar Assinatura
-                    </button>
+                    {!ehCancelada && (
+                        <button
+                            type="button"
+                            onClick={() => setModalCancelarAberto(true)}
+                            className={styles.btnDanger}
+                        >
+                            <AlertOctagon size={16} />
+                            <span>Cancelar Assinatura</span>
+                        </button>
+                    )}
                 </div>
             </div>
+
+            {modalPlanoAberto && (
+                <ModalAlterarPlano
+                    resumo={resumo}
+                    planos={planos}
+                    aoFechar={() => setModalPlanoAberto(false)}
+                    aoSucesso={handleAtualizacaoSucesso}
+                />
+            )}
+
+            {modalCartaoAberto && (
+                <ModalAtualizarCartao
+                    aoFechar={() => setModalCartaoAberto(false)}
+                    aoSucesso={handleAtualizacaoSucesso}
+                />
+            )}
+
+            {modalCancelarAberto && (
+                <ModalCancelarAssinatura
+                    aoFechar={() => setModalCancelarAberto(false)}
+                    aoSucesso={handleAtualizacaoSucesso}
+                />
+            )}
         </div>
-    );
+    )
 }

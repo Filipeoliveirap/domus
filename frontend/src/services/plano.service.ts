@@ -29,6 +29,14 @@ export async function registrarCongregacaoFilha(payload: CadastroCongregacaoPayl
     return response.json();
 }
 
+export async function consultarCodigoConvite(codigo: string): Promise<any> {
+    const response = await fetch(`/api/igrejas/convites/${encodeURIComponent(codigo)}`);
+    if (!response.ok) {
+        throw new Error('Falha ao consultar código de convite');
+    }
+    return response.json();
+}
+
 export async function buscarPlanosServidor(): Promise<PlanoServidor[]> {
     try {
         const response = await fetch('/api/planos');
@@ -37,43 +45,64 @@ export async function buscarPlanosServidor(): Promise<PlanoServidor[]> {
         }
         return await response.json();
     } catch {
-        // Fallback defensivo em caso de offline/erro de rede
+        // Fallback defensivo sincronizado com PlanoAssinatura v2
         return [
             {
                 id: 'BASICO',
                 nomeExibicao: 'Básico',
-                limitePessoas: 60,
+                limitePessoas: 50,
                 limiteCongregacoes: 0,
-                valorMensal: 79,
+                valorMensal: 49,
                 featuresHabilitadas: [],
-                descricoesFeaturesHabilitadas: ['Pessoas & Células', 'Financeiro Básico']
+                descricoesFeaturesHabilitadas: [
+                    'Membros, Células & Famílias',
+                    'Ministérios & Escalas de Voluntários',
+                    'Gestão de Cultos & Eventos',
+                    'Dízimos & Ofertas Básicos'
+                ]
             },
             {
                 id: 'PRO',
                 nomeExibicao: 'Pro',
-                limitePessoas: 300,
-                limiteCongregacoes: 3,
-                valorMensal: 179,
-                featuresHabilitadas: ['FEED_SOCIAL', 'CONTAS_A_PAGAR', 'CHECKOUT_EVENTO'],
-                descricoesFeaturesHabilitadas: ['Mural & Feed Social', 'Contas a Pagar', 'Cobrança de Eventos']
+                limitePessoas: 200,
+                limiteCongregacoes: 2,
+                valorMensal: 129,
+                featuresHabilitadas: ['FEED_SOCIAL', 'CONTAS_A_PAGAR', 'CHECKOUT_EVENTO', 'RELATORIOS_AVANCADOS', 'CAMPOS_PERSONALIZADOS'],
+                descricoesFeaturesHabilitadas: [
+                    'Tudo do Plano Básico',
+                    'Contas a Pagar & Despesas',
+                    'Inscrições Pagas via PIX/Cartão',
+                    'Feed Social & Mural de Avisos',
+                    'Balancete Anual Contábil (12 meses)',
+                    'Campos Personalizados',
+                    'Até 2 Congregações Inclusas'
+                ]
             },
             {
                 id: 'PRO_PLUS',
                 nomeExibicao: 'Pro+',
-                limitePessoas: 800,
+                limitePessoas: 600,
                 limiteCongregacoes: 5,
-                valorMensal: 299,
-                featuresHabilitadas: ['FEED_SOCIAL', 'CONTAS_A_PAGAR', 'CHECKOUT_EVENTO', 'RELATORIOS_AVANCADOS'],
-                descricoesFeaturesHabilitadas: ['Mural & Feed Social', 'Contas a Pagar', 'Cobrança de Eventos', 'Relatórios Avançados']
+                valorMensal: 249,
+                featuresHabilitadas: ['FEED_SOCIAL', 'CONTAS_A_PAGAR', 'CHECKOUT_EVENTO', 'RELATORIOS_AVANCADOS', 'CAMPOS_PERSONALIZADOS'],
+                descricoesFeaturesHabilitadas: [
+                    'Tudo do Plano Pro',
+                    'Balancete Consolidado Matriz/Filhas',
+                    'Até 5 Congregações Inclusas'
+                ]
             },
             {
                 id: 'ENTERPRISE',
                 nomeExibicao: 'Enterprise',
                 limitePessoas: 99999,
                 limiteCongregacoes: 9999,
-                valorMensal: 499,
+                valorMensal: 449,
                 featuresHabilitadas: ['FEED_SOCIAL', 'CONTAS_A_PAGAR', 'CHECKOUT_EVENTO', 'RELATORIOS_AVANCADOS', 'CAMPOS_PERSONALIZADOS'],
-                descricoesFeaturesHabilitadas: ['Todas as Funcionalidades', 'Suporte Prioritário']
+                descricoesFeaturesHabilitadas: [
+                    'Tudo do Plano Pro+',
+                    'Pessoas e Congregações Ilimitadas',
+                    'Suporte Prioritário Direto'
+                ]
             }
         ];
     }

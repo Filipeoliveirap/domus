@@ -46,6 +46,13 @@ public class AssinaturaController {
         return ResponseEntity.noContent().build();
     }
 
+    @PostMapping("/reativar")
+    public ResponseEntity<Void> reativarAssinatura() {
+        validarPermissaoAdmin();
+        assinaturaService.reativarAssinatura(usuarioAutenticado.getIgrejaId());
+        return ResponseEntity.noContent().build();
+    }
+
     private void validarPermissaoAdmin() {
         if (!Permissoes.ehAdmin(usuarioAutenticado.getRole())) {
             throw new AccessDeniedException("Apenas administradores podem gerenciar a assinatura da igreja.");

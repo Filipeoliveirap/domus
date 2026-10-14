@@ -100,6 +100,14 @@ public class AssinaturaService {
         igrejaRepository.save(igreja);
     }
 
+    @Transactional
+    public void reativarAssinatura(UUID igrejaId) {
+        Igreja igreja = buscarIgreja(igrejaId);
+        mpSubscriptionService.reativarAssinatura(igreja.getMpPreapprovalId());
+        igreja.setStatusAssinatura(StatusAssinatura.ATIVA);
+        igrejaRepository.save(igreja);
+    }
+
     private Igreja buscarIgreja(UUID igrejaId) {
         return igrejaRepository.findById(igrejaId)
             .orElseThrow(() -> new BusinessException("IGREJA_NAO_ENCONTRADA", "Igreja não encontrada."));

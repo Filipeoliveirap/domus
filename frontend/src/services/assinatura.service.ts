@@ -31,3 +31,7 @@ export async function atualizarCartaoAssinatura(cardTokenId: string): Promise<vo
 export async function cancelarAssinatura(): Promise<void> {
     await api.post('/igrejas/minha/assinatura/cancelar');
 }
+
+export async function reativarAssinatura(): Promise<void> {
+    await api.post('/igrejas/minha/assinatura/reativar');
+}

@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ChevronRight, Sparkles, CheckCircle2, CreditCard, ArrowUpRight, AlertOctagon, AlertTriangle, Lock } from 'lucide-react'
 import { CompartilharConviteCongregacao } from '@/components/common/CompartilharConviteCongregacao/CompartilharConviteCongregacao'
-import { obterResumoAssinatura } from '@/services/assinatura.service'
+import { obterResumoAssinatura, reativarAssinatura } from '@/services/assinatura.service'
 import { buscarPlanosServidor } from '@/services/plano.service'
 import { ModalAlterarPlano } from '@/components/module/assinatura/ModalAlterarPlano'
 import { ModalAtualizarCartao } from '@/components/module/assinatura/ModalAtualizarCartao'
@@ -39,6 +39,15 @@ export default function ConfigAssinaturaPage() {
         setModalCancelarAberto(false)
     }
 
+    const handleReativar = async () => {
+        try {
+            await reativarAssinatura()
+            queryClient.invalidateQueries({ queryKey: ['assinatura-resumo'] })
+        } catch (err: any) {
+            alert(err.message || 'Erro ao reativar assinatura')
+        }
+    }
+
     if (carregandoResumo) {
         return (
             <div className={styles.container}>
@@ -64,21 +73,6 @@ export default function ConfigAssinaturaPage() {
 
     return (
         <div className={styles.container}>
-            <nav className={styles.breadcrumb} aria-label="breadcrumb">
-                <Link href="/inicio" className={styles.breadcrumbLink}>Início</Link>
-                <ChevronRight size={14} className={styles.breadcrumbSep} />
-                <Link href="/configuracoes" className={styles.breadcrumbLink}>Configurações</Link>
-                <ChevronRight size={14} className={styles.breadcrumbSep} />
-                <span className={styles.breadcrumbAtual}>Assinatura</span>
-            </nav>
-
-            <header className={styles.cabecalho}>
-                <h1 className={styles.titulo}>Minha Assinatura Domus</h1>
-                <p className={styles.subtitulo}>
-                    Gerencie o plano da sua igreja, dados de faturamento e limites de utilização.
-                </p>
-            </header>
-
             <div className={styles.card}>
                 <div className={styles.cabecalhoPlano}>
                     <div className={styles.planoInfo}>
@@ -188,7 +182,16 @@ export default function ConfigAssinaturaPage() {
                         <CreditCard size={16} />
                         <span>Atualizar Cartão de Crédito</span>
                     </button>
-                    {!ehCancelada && (
+                    {ehCancelada ? (
+                        <button
+                            type="button"
+                            onClick={handleReativar}
+                            className={styles.btnReativar}
+                        >
+                            <Sparkles size={16} />
+                            <span>Reativar Assinatura</span>
+                        </button>
+                    ) : (
                         <button
                             type="button"
                             onClick={() => setModalCancelarAberto(true)}

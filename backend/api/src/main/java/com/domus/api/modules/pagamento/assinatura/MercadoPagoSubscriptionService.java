@@ -93,4 +93,16 @@ public class MercadoPagoSubscriptionService {
 
         mercadoPagoClient.atualizarAssinaturaPreapproval(saasAccessToken, preapprovalId, body);
     }
+
+    public void reativarAssinatura(String preapprovalId) {
+        if (preapprovalId == null || preapprovalId.isBlank()) {
+            return;
+        }
+
+        Map<String, Object> body = Map.of(
+            "status", "authorized"
+        );
+
+        mercadoPagoClient.atualizarAssinaturaPreapproval(saasAccessToken, preapprovalId, body);
+    }
 }

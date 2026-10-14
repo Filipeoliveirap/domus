@@ -1,3 +1,5 @@
+import { api } from '@/lib/api'
+
 export interface PlanoServidor {
     id: string;
     nomeExibicao: string;
@@ -17,32 +19,20 @@ export interface CadastroCongregacaoPayload {
 }
 
 export async function registrarCongregacaoFilha(payload: CadastroCongregacaoPayload): Promise<any> {
-    const response = await fetch('/api/igrejas/registrar-congregacao', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-    });
-    if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || 'Falha ao cadastrar congregação');
-    }
-    return response.json();
+    const response = await api.post('/igrejas/registrar-congregacao', payload);
+    return response.data;
 }
 
 export async function consultarCodigoConvite(codigo: string): Promise<any> {
-    const response = await fetch(`/api/igrejas/convites/${encodeURIComponent(codigo)}`);
-    if (!response.ok) {
-        throw new Error('Falha ao consultar código de convite');
-    }
-    return response.json();
+    const response = await api.get(`/igrejas/convites/${encodeURIComponent(codigo)}`);
+    return response.data;
 }
 
 export async function buscarPlanosServidor(): Promise<PlanoServidor[]> {
     try {
-        const response = await fetch('/api/planos');
-        if (!response.ok) {
-            throw new Error('Falha ao carregar planos');
-        }
+        const response = await api.get<PlanoServidor[]>('/planos');
+        return response.data;
+    } catch {
         return await response.json();
     } catch {
         // Fallback defensivo sincronizado com PlanoAssinatura v2

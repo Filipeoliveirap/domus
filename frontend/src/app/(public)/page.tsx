@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -11,13 +12,14 @@ import {
     CheckCircle2,
     ArrowRight
 } from 'lucide-react';
+import { buscarPlanosServidor, PlanoServidor } from '@/services/plano.service';
 import styles from './LandingPage.module.css';
 
-const PLANOS = [
+const PLANOS_DEFAULT = [
     {
         id: 'BASICO',
         nome: 'Básico',
-        preco: '49',
+        preco: '49,00',
         pessoas: 'Até 50 pessoas ativas',
         cgs: '0 congregações (Solo)',
         recursos: [
@@ -32,7 +34,7 @@ const PLANOS = [
     {
         id: 'PRO',
         nome: 'Pro',
-        preco: '129',
+        preco: '129,00',
         pessoas: 'Até 200 pessoas ativas',
         cgs: 'Até 2 congregações filhas',
         recursos: [
@@ -49,7 +51,7 @@ const PLANOS = [
     {
         id: 'PRO_PLUS',
         nome: 'Pro+',
-        preco: '249',
+        preco: '249,00',
         pessoas: 'Até 600 pessoas ativas',
         cgs: 'Até 5 congregações filhas',
         recursos: [
@@ -65,7 +67,7 @@ const PLANOS = [
     {
         id: 'ENTERPRISE',
         nome: 'Enterprise',
-        preco: '449',
+        preco: '449,00',
         pessoas: 'Pessoas ilimitadas',
         cgs: 'Congregações ilimitadas',
         recursos: [
@@ -81,7 +83,30 @@ const PLANOS = [
 ];
 
 export default function LandingPage() {
-    return (
+    const [planosServidor, setPlanosServidor] = useState<PlanoServidor[]>([]);
+
+    useEffect(() => {
+        buscarPlanosServidor()
+            .then(setPlanosServidor)
+            .catch(() => undefined);
+    }, []);
+
+    const listaPlanos = PLANOS_DEFAULT.map((p) => {
+        const doServidor = planosServidor.find((s) => s.id === p.id);
+        if (!doServidor) return p;
+
+        return {
+            ...p,
+            nome: doServidor.nomeExibicao,
+            preco: doServidor.valorMensal.toLocaleString('pt-BR', { minimumFractionDigits: 2 }),
+            pessoas: doServidor.limitePessoas === 99999 ? 'Pessoas ilimitadas' : `Até ${doServidor.limitePessoas} pessoas ativas`,
+            cgs: doServidor.limiteCongregacoes === 0 ? '0 congregações (Solo)' : doServidor.limiteCongregacoes === 9999 ? 'Congregações ilimitadas' : `Até ${doServidor.limiteCongregacoes} congregações filhas`,
+        };
+    });
+
+    const basico = planosServidor.find(s => s.id === 'BASICO');
+    const pro = planosServidor.find(s => s.id === 'PRO');
+    const proPlus = planosServidor.find(s => s.id === 'PRO_PLUS');
         <div className={styles.page}>
             {/* Header */}
             <header className={styles.header}>
@@ -200,7 +225,7 @@ export default function LandingPage() {
                     </div>
 
                     <div className={styles.plansGrid}>
-                        {PLANOS.map((p) => (
+                        {listaPlanos.map((p) => (
                             <div
                                 key={p.id}
                                 className={`${styles.planCard} ${p.popular ? styles.planCardPopular : ''}`}
@@ -251,16 +276,16 @@ export default function LandingPage() {
                             <tbody>
                                 <tr>
                                     <td>Pessoas Ativas</td>
-                                    <td>Até 50</td>
-                                    <td>Até 200</td>
-                                    <td>Até 600</td>
+                                    <td>Até {basico?.limitePessoas ?? 50}</td>
+                                    <td>Até {pro?.limitePessoas ?? 200}</td>
+                                    <td>Até {proPlus?.limitePessoas ?? 600}</td>
                                     <td>Ilimitado</td>
                                 </tr>
                                 <tr>
                                     <td>Congregações Filhas</td>
                                     <td>0 (Solo)</td>
-                                    <td>Até 2</td>
-                                    <td>Até 5</td>
+                                    <td>Até {pro?.limiteCongregacoes ?? 2}</td>
+                                    <td>Até {proPlus?.limiteCongregacoes ?? 5}</td>
                                     <td>Ilimitado</td>
                                 </tr>
                                 <tr>

@@ -47,7 +47,7 @@ export function ModalAlterarPlano({ resumo, planos, aoFechar, aoSucesso }: Modal
                 </div>
 
                 <div className={styles.gridPlanos}>
-                    {planos.map((p) => {
+                    {planos.filter((p) => p.id !== 'PREMIUM').map((p) => {
                         const ehAtual = p.id === resumo.plano
                         const invalidoPorPessoas = resumo.totalPessoas > p.limitePessoas
                         const invalidoPorCongregacoes = resumo.totalCongregacoes > p.limiteCongregacoes

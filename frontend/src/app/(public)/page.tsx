@@ -24,7 +24,9 @@ const PLANOS = [
             'Membros, Células e Famílias',
             'Ministérios & Escalas de Voluntários',
             'Gestão de Cultos & Eventos',
-            'Dízimos & Ofertas Básicos'
+            'Dízimos & Ofertas Básicos',
+            'Alertas de Aniversariantes',
+            'Relatórios Financeiros Simples'
         ],
     },
     {
@@ -52,8 +54,12 @@ const PLANOS = [
         cgs: 'Até 5 congregações filhas',
         recursos: [
             'Tudo do Plano Pro',
+            'Até 600 pessoas ativas',
+            'Até 5 congregações filhas inclusas',
             'Balancete Consolidado Matriz/Filhas',
-            'Até 5 congregações inclusas'
+            'Código de convite rápido para filiais',
+            'Gestão multi-igreja integrada',
+            'Suporte prioritário'
         ],
     },
     {
@@ -63,9 +69,13 @@ const PLANOS = [
         pessoas: 'Pessoas ilimitadas',
         cgs: 'Congregações ilimitadas',
         recursos: [
-            'Todas as funcionalidades',
-            'Pessoas e congregações ilimitadas',
-            'Suporte prioritário direto'
+            'Todas as funcionalidades liberadas',
+            'Pessoas e membros ilimitados',
+            'Congregações e filiais ilimitadas',
+            'Balancetes Consolidados e Matriz',
+            'Cobrança de Eventos com Taxas Otimizadas',
+            'Treinamento & Onboarding dedicado',
+            'Gerente de conta e SLA garantido'
         ],
     },
 ];

@@ -35,6 +35,8 @@ public interface IgrejaRepository extends JpaRepository<Igreja, UUID> {
 
     long countByIgrejaMaeId(UUID igrejaMaeId);
 
+    List<Igreja> findByIgrejaMaeId(UUID igrejaMaeId);
+
     Optional<Igreja> findByMpPreapprovalId(String mpPreapprovalId);
 
     List<Igreja> findByIgrejaMaeIdOrderByNomeAsc(UUID igrejaMaeId);

@@ -17,12 +17,24 @@ public class AssinaturaWebhookService {
     @Transactional
     public void processarWebhookAssinatura(String preapprovalId, String statusMp) {
         igrejaRepository.findByMpPreapprovalId(preapprovalId).ifPresent(igreja -> {
-            switch (statusMp.toLowerCase()) {
-                case "authorized" -> igreja.setStatusAssinatura(StatusAssinatura.ATIVA);
-                case "paused" -> igreja.setStatusAssinatura(StatusAssinatura.PAUSADA);
-                case "cancelled" -> igreja.setStatusAssinatura(StatusAssinatura.CANCELADA);
+            StatusAssinatura novoStatus = switch (statusMp.toLowerCase()) {
+                case "authorized" -> StatusAssinatura.ATIVA;
+                case "paused" -> StatusAssinatura.PAUSADA;
+                case "cancelled" -> StatusAssinatura.CANCELADA;
+                default -> null;
+            };
+
+            if (novoStatus != null) {
+                igreja.setStatusAssinatura(novoStatus);
+                igrejaRepository.save(igreja);
+
+                // Cascateia status para congregações filhas vinculadas
+                var filhas = igrejaRepository.findByIgrejaMaeId(igreja.getId());
+                for (var filha : filhas) {
+                    filha.setStatusAssinatura(novoStatus);
+                    igrejaRepository.save(filha);
+                }
             }
-            igrejaRepository.save(igreja);
         });
     }
 }

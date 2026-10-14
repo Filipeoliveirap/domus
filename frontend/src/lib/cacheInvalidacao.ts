@@ -24,6 +24,7 @@ const AFETADAS: Record<Entidade, string[][]> = {
     ['dashboard'],
     ['busca-global'],
     ['relatorios'],
+    ['assinatura-resumo'],
   ],
   movimentacao: [
     ['movimentacoes'],

@@ -21,7 +21,9 @@ export default function ConfigAssinaturaPage() {
     const { data: resumo, isLoading: carregandoResumo } = useQuery({
         queryKey: ['assinatura-resumo'],
         queryFn: obterResumoAssinatura,
-        staleTime: 1000 * 60 * 5,
+        staleTime: 0,
+        refetchOnMount: 'always',
+        refetchOnWindowFocus: true,
     })
 
     const { data: planos = [] } = useQuery({

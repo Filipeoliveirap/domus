@@ -33,8 +33,6 @@ export async function buscarPlanosServidor(): Promise<PlanoServidor[]> {
         const response = await api.get<PlanoServidor[]>('/planos');
         return response.data;
     } catch {
-        return await response.json();
-    } catch {
         // Fallback defensivo sincronizado com PlanoAssinatura v2
         return [
             {

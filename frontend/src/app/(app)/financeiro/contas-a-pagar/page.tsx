@@ -6,6 +6,7 @@ import { AcessoRestrito } from '@/components/common/AcessoRestrito/AcessoRestrit
 import { useAuthStore } from '@/store/authStore'
 import { podeVerFinanceiro } from '@/lib/permissoes'
 import { ContasAPagarPage } from '@/components/financeiro/contas-a-pagar/ContasAPagarPage'
+import FeatureGuard from '@/components/auth/FeatureGuard'
 import styles from './contas-a-pagar.module.css'
 
 export default function Page() {
@@ -16,17 +17,19 @@ export default function Page() {
   }
 
   return (
-    <Suspense
-      fallback={
-        <div className={styles.suspense}>
-          <Skeleton width="100%" height="60px" />
-          <Skeleton width="100%" height="100px" />
-          <Skeleton width="100%" height="200px" />
-        </div>
-      }
-    >
-      <ContasAPagarPage />
-    </Suspense>
+    <FeatureGuard feature="CONTAS_A_PAGAR">
+      <Suspense
+        fallback={
+          <div className={styles.suspense}>
+            <Skeleton width="100%" height="60px" />
+            <Skeleton width="100%" height="100px" />
+            <Skeleton width="100%" height="200px" />
+          </div>
+        }
+      >
+        <ContasAPagarPage />
+      </Suspense>
+    </FeatureGuard>
   )
 }
 

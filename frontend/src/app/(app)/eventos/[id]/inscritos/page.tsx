@@ -18,6 +18,7 @@ import { useMarcarPresencaSelecionados, type ItemSelecionado } from '@/hooks/ins
 import { useRelatorioEvento } from '@/hooks/evento/useRelatorioEvento'
 import { ModalInscreverAlguem } from '@/components/module/eventos/ModalInscreverAlguem'
 import { CardsRelatorioEvento } from '@/components/module/eventos/CardsRelatorioEvento'
+import FeatureGuard from '@/components/auth/FeatureGuard'
 import { ConfirmarCancelamentoInscricao } from '@/components/module/eventos/ConfirmarCancelamentoInscricao'
 import { PendenciaCamposBadge } from '@/components/module/eventos/PendenciaCamposBadge'
 import { PagamentoPendenteBadge } from '@/components/module/eventos/PagamentoPendenteBadge'
@@ -500,7 +501,9 @@ export default function InscritosPage() {
         </>
       )}
 
-      {relatorio && <CardsRelatorioEvento relatorio={relatorio} />}
+      <FeatureGuard feature="RELATORIOS_AVANCADOS" fallback={null}>
+        {relatorio && <CardsRelatorioEvento relatorio={relatorio} />}
+      </FeatureGuard>
 
       {modalInscreverAberto && evento && (
         <ModalInscreverAlguem

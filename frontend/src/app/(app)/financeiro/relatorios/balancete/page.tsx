@@ -12,6 +12,7 @@ import { BalanceteCardsMes } from './BalanceteCardsMes'
 import { EstadoErro } from '@/components/common/EstadoErro/EstadoErro'
 import { Transicao } from '@/components/common/Transicao/Transicao'
 import { useRotulos } from '@/lib/rotulos/useRotulos'
+import FeatureGuard from '@/components/auth/FeatureGuard'
 import styles from './balancete.module.css'
 import { SkeletonBalancete } from './SkeletonBalancete'
 
@@ -37,15 +38,16 @@ export default function BalanceteAnualPage() {
   if (!autorizado) return <AcessoRestrito />
 
   return (
-    <div className={styles.pagina}>
-      <header className={styles.header}>
-        <h1 className={styles.titulo}>Balancete Anual</h1>
-        <div className={styles.seletorAno}>
-          <button className={styles.setaAno} aria-label="Ano anterior" onClick={() => setAno((a) => a - 1)}>‹</button>
-          <strong>{ano}</strong>
-          <button className={styles.setaAno} aria-label="Próximo ano" onClick={() => setAno((a) => a + 1)}>›</button>
-        </div>
-      </header>
+    <FeatureGuard feature="RELATORIOS_AVANCADOS">
+      <div className={styles.pagina}>
+        <header className={styles.header}>
+          <h1 className={styles.titulo}>Balancete Anual</h1>
+          <div className={styles.seletorAno}>
+            <button className={styles.setaAno} aria-label="Ano anterior" onClick={() => setAno((a) => a - 1)}>‹</button>
+            <strong>{ano}</strong>
+            <button className={styles.setaAno} aria-label="Próximo ano" onClick={() => setAno((a) => a + 1)}>›</button>
+          </div>
+        </header>
 
       {ehSede && (
         <div role="tablist" className={styles.abas}>
@@ -119,5 +121,6 @@ export default function BalanceteAnualPage() {
         )}
       </Transicao>
     </div>
+    </FeatureGuard>
   )
 }

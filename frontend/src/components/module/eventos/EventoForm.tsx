@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { CalendarClock, FileText, MapPin, Ticket, UserCog, ClipboardCheck, Users, Building2, Repeat } from 'lucide-react'
+import { CalendarClock, FileText, MapPin, Ticket, UserCog, ClipboardCheck, Users, Building2, Repeat, Lock } from 'lucide-react'
 import Link from 'next/link'
 import { useVinculoStatus } from '@/hooks/igreja/useVinculo'
 import { useContaPagamento } from '@/hooks/pagamento/useContaPagamento'
+import { usePlanoFeatures } from '@/hooks/usePlanoFeatures'
 import { useAuthStore } from '@/store/authStore'
 import { podeConectarContaPagamento } from '@/lib/permissoes'
 import { useRotulos } from '@/lib/rotulos/useRotulos'
@@ -88,6 +89,8 @@ export function EventoForm(props: EventoFormProps) {
 
   const { congregacao, concordar } = useRotulos()
   const { data: contaPagamento } = useContaPagamento()
+  const { temFeature } = usePlanoFeatures()
+  const temCheckoutEvento = temFeature('CHECKOUT_EVENTO')
   const role = useAuthStore((s) => s.role)
   const podeConectar = podeConectarContaPagamento(role)
   const repetir = watch('repetir')
@@ -737,9 +740,16 @@ export function EventoForm(props: EventoFormProps) {
                   </button>
                   <button
                     type="button"
-                    className={`${styles.segmentoBtn} ${tipoInscricao === 'PAGO' ? styles.segmentoAtivo : ''}`}
-                    onClick={() => setValue('tipoInscricao', 'PAGO', { shouldValidate: true })}
+                    className={`${styles.segmentoBtn} ${tipoInscricao === 'PAGO' ? styles.segmentoAtivo : ''} ${!temCheckoutEvento ? styles.segmentoBloqueado : ''}`}
+                    onClick={() => {
+                      if (!temCheckoutEvento) {
+                        alert('Cobrança de eventos via PIX/Cartão é uma funcionalidade exclusiva do Plano Pro. Acesse Configurações > Assinatura para fazer o upgrade.')
+                        return
+                      }
+                      setValue('tipoInscricao', 'PAGO', { shouldValidate: true })
+                    }}
                   >
+                    {!temCheckoutEvento && <Lock size={13} style={{ marginRight: 4, verticalAlign: 'text-bottom' }} />}
                     Pago
                   </button>
                 </div>

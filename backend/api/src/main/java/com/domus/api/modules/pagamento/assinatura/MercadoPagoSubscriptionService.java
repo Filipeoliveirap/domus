@@ -5,6 +5,7 @@ import com.domus.api.modules.igreja.PlanoAssinatura;
 import com.domus.api.modules.pagamento.MercadoPagoClient;
 import com.domus.api.modules.pagamento.assinatura.dto.AssinaturaResponse;
 import com.domus.api.modules.pagamento.assinatura.dto.CriarAssinaturaRequest;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.OffsetDateTime;
@@ -15,9 +16,13 @@ import java.util.Map;
 public class MercadoPagoSubscriptionService {
 
     private final MercadoPagoClient mercadoPagoClient;
+    private final String saasAccessToken;
 
-    public MercadoPagoSubscriptionService(MercadoPagoClient mercadoPagoClient) {
+    public MercadoPagoSubscriptionService(
+            MercadoPagoClient mercadoPagoClient,
+            @Value("${app.pagamento.saas.access-token:}") String saasAccessToken) {
         this.mercadoPagoClient = mercadoPagoClient;
+        this.saasAccessToken = (saasAccessToken != null && !saasAccessToken.isBlank()) ? saasAccessToken : "DOMUS_MP_TOKEN";
     }
 
     public AssinaturaResponse criarAssinaturaTrial(Igreja igreja, CriarAssinaturaRequest request) {
@@ -38,7 +43,7 @@ public class MercadoPagoSubscriptionService {
             "status", "authorized"
         );
 
-        Map<?, ?> response = mercadoPagoClient.criarAssinaturaPreapproval("DOMUS_MP_TOKEN", body);
+        Map<?, ?> response = mercadoPagoClient.criarAssinaturaPreapproval(saasAccessToken, body);
         String id = (String) response.get("id");
         String status = (String) response.get("status");
 
@@ -57,7 +62,7 @@ public class MercadoPagoSubscriptionService {
             )
         );
 
-        mercadoPagoClient.atualizarAssinaturaPreapproval("DOMUS_MP_TOKEN", preapprovalId, body);
+        mercadoPagoClient.atualizarAssinaturaPreapproval(saasAccessToken, preapprovalId, body);
     }
 
     public void atualizarCartao(String preapprovalId, String cardTokenId) {
@@ -69,7 +74,7 @@ public class MercadoPagoSubscriptionService {
             "card_token_id", cardTokenId
         );
 
-        mercadoPagoClient.atualizarAssinaturaPreapproval("DOMUS_MP_TOKEN", preapprovalId, body);
+        mercadoPagoClient.atualizarAssinaturaPreapproval(saasAccessToken, preapprovalId, body);
     }
 
     public void cancelarAssinatura(String preapprovalId) {
@@ -81,6 +86,6 @@ public class MercadoPagoSubscriptionService {
             "status", "cancelled"
         );
 
-        mercadoPagoClient.atualizarAssinaturaPreapproval("DOMUS_MP_TOKEN", preapprovalId, body);
+        mercadoPagoClient.atualizarAssinaturaPreapproval(saasAccessToken, preapprovalId, body);
     }
 }

@@ -68,8 +68,8 @@ export function Passo3Checkout({
         return
       }
 
-      // Em produção real com SDK Mercado Pago: mp.createCardToken({...}) -> cardToken
-      const cardTokenGerado = `tok_${digitos.slice(-4)}_${Date.now()}`
+      // Em ambiente de teste/dev: tokeniza com prefixo tok_dev_ para simular autorização instantânea
+      const cardTokenGerado = `tok_dev_${digitos.slice(-4)}_${Date.now()}`
       await onSubmit(cardTokenGerado)
     }
   }

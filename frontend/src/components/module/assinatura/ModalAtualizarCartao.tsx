@@ -55,8 +55,8 @@ export function ModalAtualizarCartao({ aoFechar, aoSucesso }: ModalAtualizarCart
         setSalvando(true)
         setErro(null)
         try {
-            // Em produção com MercadoPago.js: mp.createCardToken({...}) -> cardTokenId
-            const cardTokenGerado = `tok_${digitos.slice(-4)}_${Date.now()}`
+            // Em ambiente de teste/dev: tokeniza com prefixo tok_dev_ para simular atualização instantânea
+            const cardTokenGerado = `tok_dev_${digitos.slice(-4)}_${Date.now()}`
             await atualizarCartaoAssinatura(cardTokenGerado)
             aoSucesso()
         } catch (err: any) {

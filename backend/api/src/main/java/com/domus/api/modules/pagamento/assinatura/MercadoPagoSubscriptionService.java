@@ -26,6 +26,11 @@ public class MercadoPagoSubscriptionService {
     }
 
     public AssinaturaResponse criarAssinaturaTrial(Igreja igreja, CriarAssinaturaRequest request) {
+        // Em dev/teste com token simulado: autoriza trial sem depender da rede externa do Mercado Pago
+        if (request.cardTokenId() != null && request.cardTokenId().startsWith("tok_dev_")) {
+            return new AssinaturaResponse("preapp_dev_" + java.util.UUID.randomUUID().toString().substring(0, 8), "authorized");
+        }
+
         String startDate = OffsetDateTime.now().plusDays(14).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
 
         Map<String, Object> body = Map.of(

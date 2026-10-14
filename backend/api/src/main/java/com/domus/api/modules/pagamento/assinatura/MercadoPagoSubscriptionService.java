@@ -1,6 +1,7 @@
 package com.domus.api.modules.pagamento.assinatura;
 
 import com.domus.api.modules.igreja.Igreja;
+import com.domus.api.modules.igreja.PlanoAssinatura;
 import com.domus.api.modules.pagamento.MercadoPagoClient;
 import com.domus.api.modules.pagamento.assinatura.dto.AssinaturaResponse;
 import com.domus.api.modules.pagamento.assinatura.dto.CriarAssinaturaRequest;
@@ -42,5 +43,44 @@ public class MercadoPagoSubscriptionService {
         String status = (String) response.get("status");
 
         return new AssinaturaResponse(id, status);
+    }
+
+    public void alterarPlano(String preapprovalId, PlanoAssinatura novoPlano) {
+        if (preapprovalId == null || preapprovalId.isBlank()) {
+            return;
+        }
+
+        Map<String, Object> body = Map.of(
+            "reason", "Assinatura Domus - Plano " + novoPlano.getNomeExibicao(),
+            "auto_recurring", Map.of(
+                "transaction_amount", novoPlano.getValorMensal()
+            )
+        );
+
+        mercadoPagoClient.atualizarAssinaturaPreapproval("DOMUS_MP_TOKEN", preapprovalId, body);
+    }
+
+    public void atualizarCartao(String preapprovalId, String cardTokenId) {
+        if (preapprovalId == null || preapprovalId.isBlank()) {
+            return;
+        }
+
+        Map<String, Object> body = Map.of(
+            "card_token_id", cardTokenId
+        );
+
+        mercadoPagoClient.atualizarAssinaturaPreapproval("DOMUS_MP_TOKEN", preapprovalId, body);
+    }
+
+    public void cancelarAssinatura(String preapprovalId) {
+        if (preapprovalId == null || preapprovalId.isBlank()) {
+            return;
+        }
+
+        Map<String, Object> body = Map.of(
+            "status", "cancelled"
+        );
+
+        mercadoPagoClient.atualizarAssinaturaPreapproval("DOMUS_MP_TOKEN", preapprovalId, body);
     }
 }

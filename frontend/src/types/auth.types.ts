@@ -68,4 +68,7 @@ export interface RegistrarIgrejaRequest {
     emailAdmin : string;
     senhaAdmin : string;
     aceitouTermos: boolean;
+    plano?: string;
+    cardTokenId?: string;
+    codigoConvite?: string;
 }

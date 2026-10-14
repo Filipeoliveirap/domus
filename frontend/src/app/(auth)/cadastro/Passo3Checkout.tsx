@@ -50,9 +50,27 @@ export function Passo3Checkout({
     if (ehFilhaComConvite) {
       await onSubmit()
     } else {
-      // Simulação/mock de tokenização no browser Mercado Pago
-      const cardTokenMock = 'tok_' + Math.random().toString(36).substring(2, 12)
-      await onSubmit(cardTokenMock)
+      const digitos = numeroCartao.replace(/\D/g, '')
+      if (digitos.length < 15) {
+        alert('Por favor, informe um número de cartão de crédito válido.')
+        return
+      }
+      if (!nomeTitular.trim()) {
+        alert('Informe o nome impresso no cartão.')
+        return
+      }
+      if (validade.length < 5) {
+        alert('Informe a validade no formato MM/AA.')
+        return
+      }
+      if (cvv.length < 3) {
+        alert('Informe o código de segurança (CVV).')
+        return
+      }
+
+      // Em produção real com SDK Mercado Pago: mp.createCardToken({...}) -> cardToken
+      const cardTokenGerado = `tok_${digitos.slice(-4)}_${Date.now()}`
+      await onSubmit(cardTokenGerado)
     }
   }
 

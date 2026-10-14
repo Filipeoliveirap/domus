@@ -53,6 +53,8 @@ public class IgrejaService {
     private final FotoService fotoService;
     private final OutboxRegistrador outboxRegistrador;
     private final TermoAceiteService termoAceiteService;
+    private final com.domus.api.modules.pagamento.assinatura.MercadoPagoSubscriptionService mpSubscriptionService;
+    private final CodigoConviteService codigoConviteService;
 
     @Transactional
     public RegistrarIgrejaResponse registrar(RegistrarIgrejaAdminRequest request, String ip) {
@@ -68,6 +70,43 @@ public class IgrejaService {
                 passwordEncoder.encode(request.getSenhaAdmin()),
                 null
         ), request.isAceitouTermos(), ip);
+
+        Igreja igreja = admin.getIgreja();
+
+        // Se veio com código de convite: igreja filha vinculada à matriz (sem checkout)
+        if (request.getCodigoConvite() != null && !request.getCodigoConvite().isBlank()) {
+            codigoConviteService.validarEConsumirCodigo(request.getCodigoConvite().trim(), igreja);
+        } else {
+            // Igreja Matriz: configura plano escolhido e ativa assinatura trial no Mercado Pago
+            PlanoAssinatura plano = PlanoAssinatura.PRO;
+            if (request.getPlano() != null && !request.getPlano().isBlank()) {
+                try {
+                    plano = PlanoAssinatura.valueOf(request.getPlano().trim().toUpperCase());
+                } catch (IllegalArgumentException ignored) {
+                    plano = PlanoAssinatura.PRO;
+                }
+            }
+            igreja.setPlano(plano);
+
+            if (request.getCardTokenId() != null && !request.getCardTokenId().isBlank()) {
+                try {
+                    var respAssinatura = mpSubscriptionService.criarAssinaturaTrial(
+                            igreja,
+                            new com.domus.api.modules.pagamento.assinatura.dto.CriarAssinaturaRequest(
+                                    request.getCardTokenId().trim(),
+                                    request.getEmailAdmin()
+                            )
+                    );
+                    igreja.setMpPreapprovalId(respAssinatura.preapprovalId());
+                    igreja.setStatusAssinatura(StatusAssinatura.TRIAL);
+                    igreja.setTrialExpiraEm(java.time.LocalDateTime.now().plusDays(14));
+                } catch (Exception e) {
+                    log.error("Falha ao validar cartão no Mercado Pago para cadastro. igrejaId={}", igreja.getId(), e);
+                    throw new BusinessException("CARTAO_RECUSADO", "Cartão recusado pelo Mercado Pago. Verifique os dados ou utilize outro cartão.");
+                }
+            }
+            igrejaRepository.save(igreja);
+        }
 
         var token = tokenService.generateToken(admin);
         var refreshToken = refreshTokenService.criar(admin.getId());

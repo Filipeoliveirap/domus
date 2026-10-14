@@ -75,6 +75,7 @@ class PessoaServiceTest {
         Igreja igreja = new Igreja();
         igreja.setId(igrejaId);
         when(igrejaRepository.findById(igrejaId)).thenReturn(Optional.of(igreja));
+        when(igrejaRepository.buscarComLock(igrejaId)).thenReturn(Optional.of(igreja));
         when(pessoaRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
         when(pessoaRepository.findByIgrejaIdAndTelefoneIsNotNull(igrejaId))
                 .thenReturn(java.util.List.of());
@@ -96,12 +97,28 @@ class PessoaServiceTest {
         igreja.setPlano(PlanoAssinatura.BASICO);
 
         when(igrejaRepository.findById(igrejaId)).thenReturn(Optional.of(igreja));
-        when(pessoaRepository.countByIgrejaIdAndDeletedAtIsNull(igrejaId)).thenReturn(60L);
+        when(igrejaRepository.buscarComLock(igrejaId)).thenReturn(Optional.of(igreja));
+        when(pessoaRepository.countByIgrejaIdAndDeletedAtIsNull(igrejaId)).thenReturn(50L);
 
         assertThatThrownBy(() -> service.cadastrarMembro(dto(Vinculo.MEMBRO, null), igrejaId))
                 .isInstanceOf(PlanoLimiteExcedidoException.class)
-                .hasMessageContaining("limite de 60 pessoas");
+                .hasMessageContaining("limite de 50 pessoas");
         verify(pessoaRepository, never()).save(any());
+    }
+
+    @Test
+    void deveRecusarRestauraçãoPessoaQuandoAtingirLimiteDoPlano() {
+        Igreja igreja = new Igreja();
+        igreja.setId(igrejaId);
+        igreja.setPlano(PlanoAssinatura.BASICO);
+
+        when(igrejaRepository.buscarComLock(igrejaId)).thenReturn(Optional.of(igreja));
+        when(pessoaRepository.countByIgrejaIdAndDeletedAtIsNull(igrejaId)).thenReturn(50L);
+
+        assertThatThrownBy(() -> service.restaurar(UUID.randomUUID(), igrejaId))
+                .isInstanceOf(PlanoLimiteExcedidoException.class)
+                .hasMessageContaining("limite de 50 pessoas");
+        verify(pessoaRepository, never()).restaurarPorId(any(), any());
     }
 
     @Test

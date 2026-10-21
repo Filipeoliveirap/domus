@@ -30,8 +30,11 @@ export async function consultarCodigoConvite(codigo: string): Promise<any> {
 
 export async function buscarPlanosServidor(): Promise<PlanoServidor[]> {
     try {
-        const response = await api.get<PlanoServidor[]>('/planos');
-        return response.data;
+        const response = await api.get<PlanoServidor[]>('/api/planos');
+        if (Array.isArray(response.data)) {
+            return response.data;
+        }
+        throw new Error('Resposta de planos não é um array válido');
     } catch {
         // Fallback defensivo sincronizado com PlanoAssinatura v2
         return [

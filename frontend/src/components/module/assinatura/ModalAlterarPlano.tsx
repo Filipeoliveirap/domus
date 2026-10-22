@@ -3,7 +3,7 @@
 import React, { useState } from 'react'
 import { X, Check, AlertCircle } from 'lucide-react'
 import { PlanoServidor } from '@/services/plano.service'
-import { alterarPlanoAssinatura, ResumoAssinatura } from '@/services/assinatura.service'
+import { alterarPlanoAssinatura, contratarPlanoAssinatura, ResumoAssinatura } from '@/services/assinatura.service'
 import styles from './ModalAlterarPlano.module.css'
 
 interface ModalAlterarPlanoProps {
@@ -19,7 +19,7 @@ export function ModalAlterarPlano({ resumo, planos, aoFechar, aoSucesso }: Modal
     const [erro, setErro] = useState<string | null>(null)
 
     const handleConfirmar = async () => {
-        if (selecionado === resumo.plano) {
+        if (resumo.status !== 'PAUSADA' && selecionado === resumo.plano) {
             aoFechar()
             return
         }
@@ -27,10 +27,14 @@ export function ModalAlterarPlano({ resumo, planos, aoFechar, aoSucesso }: Modal
         setSalvando(true)
         setErro(null)
         try {
-            await alterarPlanoAssinatura(selecionado)
+            if (resumo.status === 'PAUSADA') {
+                await contratarPlanoAssinatura(selecionado)
+            } else {
+                await alterarPlanoAssinatura(selecionado)
+            }
             aoSucesso()
         } catch (err: any) {
-            setErro(err.message || 'Erro ao alterar plano.')
+            setErro(err.response?.data?.message || err.message || 'Erro ao processar plano.')
         } finally {
             setSalvando(false)
         }
@@ -40,7 +44,9 @@ export function ModalAlterarPlano({ resumo, planos, aoFechar, aoSucesso }: Modal
         <div className={styles.overlay} onClick={aoFechar}>
             <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
                 <div className={styles.cabecalho}>
-                    <h2 className={styles.titulo}>Alterar Plano Domus</h2>
+                    <h2 className={styles.titulo}>
+                        {resumo.status === 'PAUSADA' ? 'Contratar Plano Domus' : 'Alterar Plano Domus'}
+                    </h2>
                     <button type="button" onClick={aoFechar} className={styles.btnFechar} aria-label="Fechar">
                         <X size={20} />
                     </button>
@@ -73,7 +79,7 @@ export function ModalAlterarPlano({ resumo, planos, aoFechar, aoSucesso }: Modal
                                     </div>
                                     {desabilitado && (
                                         <div className={styles.erro}>
-                                            <AlertCircle size={14} inline /> Limite atual excede o plano
+                                            <AlertCircle size={14} aria-hidden="true" /> Limite atual excede o plano
                                         </div>
                                     )}
                                 </div>
@@ -95,9 +101,9 @@ export function ModalAlterarPlano({ resumo, planos, aoFechar, aoSucesso }: Modal
                         type="button"
                         onClick={handleConfirmar}
                         className={styles.btnConfirmar}
-                        disabled={salvando || selecionado === resumo.plano}
+                        disabled={salvando || (resumo.status !== 'PAUSADA' && selecionado === resumo.plano)}
                     >
-                        {salvando ? 'Alterando...' : 'Confirmar Alteração'}
+                        {salvando ? 'Processando...' : resumo.status === 'PAUSADA' ? 'Contratar Plano' : 'Confirmar Alteração'}
                     </button>
                 </div>
             </div>

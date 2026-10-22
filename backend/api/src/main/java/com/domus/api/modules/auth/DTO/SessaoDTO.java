@@ -31,32 +31,33 @@ public record SessaoDTO(
         /** Rótulos customizados pela igreja (Ministério/Congregação/Célula). Null = padrão. */
         RotulosDTO rotulos,
         UUID igrejaMaeId,
-        StatusAssinatura statusAssinatura
+        StatusAssinatura statusAssinatura,
+        String codigoVinculo
 ) {
     public SessaoDTO(UUID id, String nome, String role, UUID igrejaId, String igrejaNome,
                       UUID fotoId, String cargo, String igrejaSigla, UUID igrejaLogoId) {
         this(id, id, nome, role, igrejaId, igrejaNome, fotoId, cargo, igrejaSigla, igrejaLogoId,
-                List.of(), false, null, null, null, null);
+                List.of(), false, null, null, null, null, null);
     }
 
     public SessaoDTO(UUID id, UUID pessoaId, String nome, String role, UUID igrejaId, String igrejaNome,
                       UUID fotoId, String cargo, String igrejaSigla, UUID igrejaLogoId) {
         this(id, pessoaId, nome, role, igrejaId, igrejaNome, fotoId, cargo, igrejaSigla, igrejaLogoId,
-                List.of(), false, null, null, null, null);
+                List.of(), false, null, null, null, null, null);
     }
 
     public SessaoDTO(UUID id, String nome, String role, UUID igrejaId, String igrejaNome,
                       UUID fotoId, String cargo, String igrejaSigla, UUID igrejaLogoId,
                       List<String> capacidadesExtras) {
         this(id, id, nome, role, igrejaId, igrejaNome, fotoId, cargo, igrejaSigla, igrejaLogoId,
-                capacidadesExtras, false, null, null, null, null);
+                capacidadesExtras, false, null, null, null, null, null);
     }
 
     public SessaoDTO(UUID id, UUID pessoaId, String nome, String role, UUID igrejaId, String igrejaNome,
                       UUID fotoId, String cargo, String igrejaSigla, UUID igrejaLogoId,
                       List<String> capacidadesExtras) {
         this(id, pessoaId, nome, role, igrejaId, igrejaNome, fotoId, cargo, igrejaSigla, igrejaLogoId,
-                capacidadesExtras, false, null, null, null, null);
+                capacidadesExtras, false, null, null, null, null, null);
     }
 
     public SessaoDTO(UUID id, String nome, String role, UUID igrejaId, String igrejaNome,
@@ -65,7 +66,7 @@ public record SessaoDTO(
                       java.time.LocalDateTime termosAceitosEm,
                       RotulosDTO rotulos) {
         this(id, id, nome, role, igrejaId, igrejaNome, fotoId, cargo, igrejaSigla, igrejaLogoId,
-                capacidadesExtras, precisaAceitarTermos, termosAceitosEm, rotulos, null, null);
+                capacidadesExtras, precisaAceitarTermos, termosAceitosEm, rotulos, null, null, null);
     }
 
     /** Usado pela projeção JPQL de {@code findSessaoById} — carrega só o essencial + rótulos + vinculo/status. */
@@ -73,6 +74,15 @@ public record SessaoDTO(
                       UUID fotoId, String cargo, String igrejaSigla, UUID igrejaLogoId,
                       RotulosDTO rotulos, UUID igrejaMaeId, StatusAssinatura statusAssinatura) {
         this(id, pessoaId, nome, role, igrejaId, igrejaNome, fotoId, cargo, igrejaSigla, igrejaLogoId,
-                List.of(), false, null, rotulos, igrejaMaeId, statusAssinatura);
+                List.of(), false, null, rotulos, igrejaMaeId, statusAssinatura, null);
+    }
+
+    public SessaoDTO(UUID id, UUID pessoaId, String nome, String role, UUID igrejaId, String igrejaNome,
+                      UUID fotoId, String cargo, String igrejaSigla, UUID igrejaLogoId,
+                      List<String> capacidadesExtras, boolean precisaAceitarTermos,
+                      java.time.LocalDateTime termosAceitosEm,
+                      RotulosDTO rotulos, UUID igrejaMaeId, StatusAssinatura statusAssinatura) {
+        this(id, pessoaId, nome, role, igrejaId, igrejaNome, fotoId, cargo, igrejaSigla, igrejaLogoId,
+                capacidadesExtras, precisaAceitarTermos, termosAceitosEm, rotulos, igrejaMaeId, statusAssinatura, null);
     }
 }

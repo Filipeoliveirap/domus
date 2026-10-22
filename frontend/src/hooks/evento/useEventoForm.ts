@@ -293,6 +293,10 @@ export function useEventoForm({ eventoId, eventoInicial }: UseEventoFormParams =
     } catch (error: unknown) {
       if (axios.isAxiosError<ApiError>(error)) {
         const e = error.response?.data
+        if (e?.error?.startsWith('ASSINATURA_PAUSADA_')) {
+          // Modal global de modo leitura acionado pelo interceptor do axios
+          return
+        }
         if (e?.error === 'DATA_INVALIDA') {
           form.setError('fimData', { type: 'server', message: e.message })
           return

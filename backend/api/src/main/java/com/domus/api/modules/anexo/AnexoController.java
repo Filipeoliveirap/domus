@@ -44,14 +44,18 @@ public class AnexoController {
     }
 
     @GetMapping("/{id}")
-    public void baixar(@PathVariable UUID id, HttpServletResponse response) throws IOException {
+    public void visualizar(
+            @PathVariable UUID id,
+            @RequestParam(value = "download", defaultValue = "false") boolean download,
+            HttpServletResponse response) throws IOException {
         exigirFinanceiro();
         UUID igrejaId = usuarioAutenticado.getIgrejaId();
         byte[] bytes = service.ler(id, igrejaId);
         Anexo anexo = service.buscarParaVincular(id, igrejaId);
         response.setContentType(anexo.getTipo());
+        String disposition = download ? "attachment" : "inline";
         response.setHeader("Content-Disposition",
-                "attachment; filename=\"" + anexo.getNomeOriginal() + "\"");
+                disposition + "; filename=\"" + anexo.getNomeOriginal() + "\"");
         response.getOutputStream().write(bytes);
     }
 

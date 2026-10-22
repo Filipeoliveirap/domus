@@ -72,12 +72,23 @@ public class SecurityFilter extends OncePerRequestFilter {
 
                             // Trava de Leitura Apenas (Dunning / Status PAUSADA) para requisições de escrita (POST, PUT, PATCH, DELETE)
                             String method = request.getMethod();
-                            if (igrejaEfetiva.getStatusAssinatura() == com.domus.api.modules.igreja.StatusAssinatura.PAUSADA
+                            String uri = request.getRequestURI();
+                            boolean rotaLiberadaPausada = uri.contains("/assinatura")
+                                    || uri.contains("/exclusao")
+                                    || uri.contains("/logout")
+                                    || uri.contains("/igrejas-vinculadas/entrar");
+                            if (!rotaLiberadaPausada
+                                    && igrejaEfetiva.getStatusAssinatura() == com.domus.api.modules.igreja.StatusAssinatura.PAUSADA
                                     && ("POST".equalsIgnoreCase(method) || "PUT".equalsIgnoreCase(method) || "PATCH".equalsIgnoreCase(method) || "DELETE".equalsIgnoreCase(method))) {
-                                log.warn("Bloqueando requisição de escrita em conta pausada por dunning. igreja_id={}", usuario.getIgreja().getId());
+                                log.warn("Bloqueando requisição de escrita em conta pausada. igreja_id={}", usuario.getIgreja().getId());
                                 response.setStatus(402); // Payment Required
                                 response.setContentType("application/json;charset=UTF-8");
-                                objectMapper.writeValue(response.getWriter(), ErrorResponse.of(402, "ASSINATURA_PAUSADA_LEITURA_APENAS", "Sua assinatura está temporariamente pausada por pendência no pagamento. Atualize o cartão para liberar alterações no sistema."));
+                                boolean desvinculada = "DESVINCULADA_MATRIZ".equalsIgnoreCase(igrejaEfetiva.getMotivoSuspensao()) || igrejaEfetiva.getPlano() == null;
+                                String codigoErro = desvinculada ? "ASSINATURA_PAUSADA_DESVINCULADA" : "ASSINATURA_PAUSADA_LEITURA_APENAS";
+                                String msg = desvinculada
+                                        ? "Sua igreja está em modo somente leitura após ser desvinculada da sede. Contrate um plano para liberar alterações no sistema."
+                                        : "Sua assinatura está temporariamente pausada por pendência no pagamento. Atualize a assinatura para liberar alterações no sistema.";
+                                objectMapper.writeValue(response.getWriter(), ErrorResponse.of(402, codigoErro, msg));
                                 return;
                             }
                         }

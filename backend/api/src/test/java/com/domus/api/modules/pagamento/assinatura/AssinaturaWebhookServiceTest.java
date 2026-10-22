@@ -23,8 +23,43 @@ class AssinaturaWebhookServiceTest {
     @Mock
     private IgrejaRepository igrejaRepository;
 
+    @Mock
+    private MercadoPagoSubscriptionService mpSubscriptionService;
+
     @InjectMocks
     private AssinaturaWebhookService webhookService;
+
+    @Test
+    @DisplayName("deve consultar status na API do Mercado Pago quando status vier nulo no webhook")
+    void deveConsultarStatusNaApiDoMpQuandoStatusVierNulo() {
+        UUID matrizId = UUID.randomUUID();
+        Igreja matriz = Igreja.builder()
+            .id(matrizId)
+            .statusAssinatura(StatusAssinatura.PAUSADA)
+            .mpPreapprovalId("preapp_123")
+            .build();
+
+        when(mpSubscriptionService.consultarStatus("preapp_123")).thenReturn("authorized");
+        when(igrejaRepository.findByMpPreapprovalId("preapp_123")).thenReturn(Optional.of(matriz));
+        when(igrejaRepository.findByIgrejaMaeId(matrizId)).thenReturn(List.of());
+
+        webhookService.processarWebhookAssinatura("preapp_123", null);
+
+        assertThat(matriz.getStatusAssinatura()).isEqualTo(StatusAssinatura.ATIVA);
+        verify(mpSubscriptionService).consultarStatus("preapp_123");
+        verify(igrejaRepository).save(matriz);
+    }
+
+    @Test
+    @DisplayName("deve ignorar webhook se status for nulo e consulta ao Mercado Pago nao retornar status")
+    void deveIgnorarQuandoStatusContinuarNuloAposConsulta() {
+        when(mpSubscriptionService.consultarStatus("preapp_123")).thenReturn(null);
+
+        webhookService.processarWebhookAssinatura("preapp_123", null);
+
+        verify(mpSubscriptionService).consultarStatus("preapp_123");
+        verifyNoInteractions(igrejaRepository);
+    }
 
     @Test
     @DisplayName("deve cascatear status PAUSADA da matriz para congregacoes filhas")

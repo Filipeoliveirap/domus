@@ -13,8 +13,18 @@ export const recorrenciaSchema = z.object({
     'SEMESTRAL',
     'ANUAL',
   ]),
-  parcelaAtual: z.number().int().positive().optional(),
-  totalParcelas: z.number().int().positive().optional(),
+  parcelaAtual: z
+    .preprocess(
+      (v) => (v === '' || v === undefined || v === null || Number.isNaN(Number(v)) ? undefined : Number(v)),
+      z.number().int().positive().optional(),
+    )
+    .optional(),
+  totalParcelas: z
+    .preprocess(
+      (v) => (v === '' || v === undefined || v === null || Number.isNaN(Number(v)) ? undefined : Number(v)),
+      z.number().int().positive().optional(),
+    )
+    .optional(),
 })
 
 // ─── Beneficiário ────────────────────────────────────────────────────────────
@@ -34,14 +44,17 @@ export const beneficiarioSchema = z
 export const contaSchema = z.object({
   descricao: z.string().max(255).optional(),
   valor: z
-    .string()
-    .min(1, 'Valor é obrigatório')
+    .preprocess(
+      (v) => (typeof v === 'number' ? v.toFixed(2) : v === null || v === undefined ? '' : String(v)),
+      z.string().min(1, 'Valor é obrigatório'),
+    )
     .refine((v) => parseFloat(v) > 0, 'Valor deve ser maior que zero'),
   vencimento: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, 'Data de vencimento inválida'),
   beneficiario: beneficiarioSchema,
   categoriaId: z.string().optional().nullable(),
+  competencia: z.string().optional().nullable(),
   recorrencia: recorrenciaSchema,
   observacoes: z.string().max(1000).optional(),
   anexoId: z.string().nullable().optional(),
@@ -53,8 +66,10 @@ export type ContaFormValues = z.infer<typeof contaSchema>
 
 export const pagamentoSchema = z.object({
   valor: z
-    .string()
-    .min(1, 'Valor é obrigatório')
+    .preprocess(
+      (v) => (typeof v === 'number' ? v.toFixed(2) : v === null || v === undefined ? '' : String(v)),
+      z.string().min(1, 'Valor é obrigatório'),
+    )
     .refine((v) => parseFloat(v) > 0, 'Valor deve ser maior que zero'),
   data: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Data inválida'),
   meioPagamento: z.enum([

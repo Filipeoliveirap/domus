@@ -8,7 +8,7 @@ export const notificacaoCentralService = {
     api.get<PagedResponse<NotificacaoCentral>>(Endpoints.notificacoes.LISTAR).then((res) => res.data),
 
   contagemNaoLidas: (): Promise<number> =>
-    api.get<{ total: number }>(Endpoints.notificacoes.CONTAGEM_NAO_LIDAS).then((res) => res.data.total),
+    api.get<{ total: number }>(Endpoints.notificacoes.CONTAGEM_NAO_LIDAS).then((res) => res.data?.total ?? 0),
 
   marcarLida: (id: string): Promise<void> =>
     api.patch(Endpoints.notificacoes.MARCAR_LIDA(id)).then(() => undefined),

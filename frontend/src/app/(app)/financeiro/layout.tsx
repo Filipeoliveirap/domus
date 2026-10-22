@@ -7,6 +7,7 @@ import styles from './financeiro.module.css'
 
 const ABAS = [
   { href: '/financeiro/movimentacoes', label: 'Movimentações' },
+  { href: '/financeiro/contas-a-pagar', label: 'Contas a Pagar' },
   { href: '/financeiro/categorias', label: 'Categorias' },
   { href: '/financeiro/relatorios', label: 'Relatórios' },
 ]

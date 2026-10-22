@@ -55,6 +55,7 @@ public class PessoaService {
     private final MinisterioMembroRepository ministerioMembroRepository;
     private final MovimentacaoContribuinteRepository movimentacaoContribuinteRepository;
     private final VisitanteRepository visitanteRepository;
+    private final com.domus.api.modules.contapagar.ContaAPagarRepository contaAPagarRepository;
 
     @Transactional(readOnly = true)
     public java.util.List<String> listarBairros(UUID igrejaId) {
@@ -92,8 +93,14 @@ public class PessoaService {
 
         validarDataBatismo(data);
 
-        Igreja igreja = igrejaRepository.findById(igrejaId)
+        Igreja igreja = igrejaRepository.buscarComLock(igrejaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Igreja não encontrada."));
+
+        if (igreja.getStatusAssinatura() == com.domus.api.modules.igreja.StatusAssinatura.PAUSADA || igreja.getPlano() == null) {
+            throw new PlanoLimiteExcedidoException(
+                    "Sua igreja está sem plano ativo ou em modo somente leitura. Contrate um plano para cadastrar pessoas."
+            );
+        }
 
         if (igreja.getPlano() != null) {
             long totalAtivas = membroRepository.countByIgrejaIdAndDeletedAtIsNull(igrejaId);
@@ -341,6 +348,25 @@ public class PessoaService {
 
     @Transactional
     public void restaurar(UUID id, UUID igrejaId) {
+        Igreja igreja = igrejaRepository.buscarComLock(igrejaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Igreja não encontrada."));
+
+        if (igreja.getStatusAssinatura() == com.domus.api.modules.igreja.StatusAssinatura.PAUSADA || igreja.getPlano() == null) {
+            throw new PlanoLimiteExcedidoException(
+                    "Sua igreja está sem plano ativo ou em modo somente leitura. Contrate um plano para restaurar cadastros."
+            );
+        }
+
+        if (igreja.getPlano() != null) {
+            long totalAtivas = membroRepository.countByIgrejaIdAndDeletedAtIsNull(igrejaId);
+            if (totalAtivas >= igreja.getPlano().getLimitePessoas()) {
+                throw new PlanoLimiteExcedidoException(
+                        String.format("Sua igreja atingiu o limite de %d pessoas do plano %s.",
+                                igreja.getPlano().getLimitePessoas(), igreja.getPlano().getNomeExibicao())
+                );
+            }
+        }
+
         int linhas = membroRepository.restaurarPorId(id, igrejaId);
         if (linhas == 0) {
             throw new ResourceNotFoundException("Pessoa não encontrada.");
@@ -371,6 +397,7 @@ public class PessoaService {
         ministerioMembroRepository.deleteByPessoaId(id);
         visitanteRepository.desvincularConvertido(id);
         eventoResponsavelRepository.desvincularPessoa(id, nome);
+        contaAPagarRepository.desvincularBeneficiario(id);
 
         membroRepository.hardDeleteById(id);
         outboxRegistrador.registrar(TipoEntidadeOutbox.PESSOA, TipoEventoOutbox.REMOVIDO, id, igrejaId);

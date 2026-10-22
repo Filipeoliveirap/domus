@@ -2,6 +2,7 @@ package com.domus.api.modules.pagamento.assinatura;
 
 import com.domus.api.modules.pagamento.assinatura.dto.AlterarPlanoRequest;
 import com.domus.api.modules.pagamento.assinatura.dto.AtualizarCartaoRequest;
+import com.domus.api.modules.pagamento.assinatura.dto.ContratarPlanoRequest;
 import com.domus.api.modules.pagamento.assinatura.dto.ResumoAssinaturaResponse;
 import com.domus.api.shared.security.Permissoes;
 import com.domus.api.shared.security.UsuarioAutenticado;
@@ -50,6 +51,13 @@ public class AssinaturaController {
     public ResponseEntity<Void> reativarAssinatura() {
         validarPermissaoAdmin();
         assinaturaService.reativarAssinatura(usuarioAutenticado.getIgrejaId());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/contratar")
+    public ResponseEntity<Void> contratarPlano(@RequestBody @Valid ContratarPlanoRequest request) {
+        validarPermissaoAdmin();
+        assinaturaService.contratarPlano(usuarioAutenticado.getIgrejaId(), request.plano(), request.cardTokenId());
         return ResponseEntity.noContent().build();
     }
 

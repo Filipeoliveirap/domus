@@ -76,6 +76,8 @@ public class IgrejaService {
         // Se veio com código de convite: igreja filha vinculada à matriz (sem checkout)
         if (request.getCodigoConvite() != null && !request.getCodigoConvite().isBlank()) {
             codigoConviteService.validarEConsumirCodigo(request.getCodigoConvite().trim(), igreja);
+            igreja.setVinculadoPor(admin);
+            igrejaRepository.save(igreja);
         } else {
             // Igreja Matriz: configura plano escolhido e ativa assinatura trial no Mercado Pago
             PlanoAssinatura plano = PlanoAssinatura.PRO;
@@ -87,6 +89,17 @@ public class IgrejaService {
                 }
             }
             igreja.setPlano(plano);
+
+            // Gera código de vínculo para matriz com congregações inclusas no plano
+            if (plano.getLimiteCongregacoes() > 0) {
+                try {
+                    var codResp = codigoConviteService.gerarCodigo(igreja);
+                    igreja.setCodigoVinculo(codResp.codigo());
+                    igreja.setCodigoGeradoEm(java.time.LocalDateTime.now());
+                } catch (Exception e) {
+                    log.warn("Não foi possível gerar código de convite antecipado: {}", e.getMessage());
+                }
+            }
 
             if (request.getCardTokenId() != null && !request.getCardTokenId().isBlank()) {
                 try {
@@ -118,7 +131,8 @@ public class IgrejaService {
                 admin.getNome(),
                 admin.getRole().getNome(),
                 admin.getIgreja().getId(),
-                admin.getIgreja().getNome()
+                admin.getIgreja().getNome(),
+                igreja.getCodigoVinculo()
         );
     }
 

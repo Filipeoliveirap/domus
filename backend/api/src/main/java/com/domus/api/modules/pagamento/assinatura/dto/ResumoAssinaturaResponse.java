@@ -19,6 +19,7 @@ public record ResumoAssinaturaResponse(
     int limiteCongregacoes,
     int percentualCongregacoes,
     boolean ehMatriz,
+    String nomeMatriz,
     LocalDateTime cicloExpiraEm,
     Long diasRestantesCiclo
 ) {}

@@ -89,4 +89,18 @@ public interface ContaAPagarRepository extends JpaRepository<ContaAPagar, UUID> 
                    "WHERE beneficiario_pessoa_id = :pessoaId AND deleted_at IS NULL",
            nativeQuery = true)
     void desvincularBeneficiario(@Param("pessoaId") UUID pessoaId);
+
+    // --- Notificações de lembrete de vencimento e atraso ---
+
+    @Query("SELECT c FROM ContaAPagar c JOIN FETCH c.igreja " +
+           "WHERE c.status = com.domus.api.modules.contapagar.StatusConta.EM_ABERTO " +
+           "AND c.deletedAt IS NULL " +
+           "AND (c.vencimento = :hoje " +
+           "  OR c.vencimento = :em3Dias " +
+           "  OR c.vencimento = :em7Dias " +
+           "  OR c.vencimento < :hoje)")
+    List<ContaAPagar> buscarContasParaNotificacao(
+            @Param("hoje") LocalDate hoje,
+            @Param("em3Dias") LocalDate em3Dias,
+            @Param("em7Dias") LocalDate em7Dias);
 }

@@ -30,6 +30,10 @@
   min-height: 0;
 }
 
+.wrap:not(.fechado) > .inner {
+  overflow: visible;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .wrap, .fechado, .wrap > .inner, .fechado > .inner { transition: opacity 0.15s ease; transform: none; }
 }

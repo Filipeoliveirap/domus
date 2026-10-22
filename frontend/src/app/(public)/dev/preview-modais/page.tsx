@@ -21,7 +21,7 @@ export default function PreviewModaisDevPage() {
       loginStore({
         id: 'user-1',
         nome: 'Admin Teste',
-        role: { id: 'r1', nome: 'ADMIN_IGREJA' },
+        role: 'ADMIN_IGREJA',
         igrejaId: 'ig-1',
         igrejaNome: 'Igreja Teste',
         fotoId: null,

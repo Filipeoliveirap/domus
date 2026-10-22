@@ -17,6 +17,19 @@ interface Props {
   onVoltar: () => void
 }
 
+function formatarValidade(valor: string): string {
+  const v = valor.replace(/\D/g, '').slice(0, 4)
+  if (v.length >= 2) {
+    return `${v.slice(0, 2)}/${v.slice(2)}`
+  }
+  return v
+}
+
+function formatarNumeroCartao(valor: string): string {
+  const v = valor.replace(/\D/g, '').slice(0, 16)
+  return v.replace(/(\d{4})(?=\d)/g, '$1 ')
+}
+
 export function Passo3Checkout({
   planoId = 'PRO',
   codigoConvite,
@@ -76,15 +89,21 @@ export function Passo3Checkout({
         try {
           const [mes, anoCurto] = validade.split('/')
           const anoCompleto = anoCurto.length === 2 ? `20${anoCurto}` : anoCurto
+          const mesNum = parseInt(mes.trim(), 10)
+          const anoNum = parseInt(anoCompleto.trim(), 10)
 
           const resp = await fetch(`https://api.mercadopago.com/v1/card_tokens?public_key=${encodeURIComponent(publicKey.trim())}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
+              card_number: digitos,
               cardNumber: digitos,
               cardholder: { name: nomeTitular.trim().toUpperCase() },
-              cardExpirationMonth: mes.trim(),
-              cardExpirationYear: anoCompleto.trim(),
+              expiration_month: mesNum,
+              cardExpirationMonth: mesNum,
+              expiration_year: anoNum,
+              cardExpirationYear: anoNum,
+              security_code: cvv.trim(),
               securityCode: cvv.trim(),
             }),
           })
@@ -157,7 +176,7 @@ export function Passo3Checkout({
               placeholder="0000 0000 0000 0000"
               maxLength={19}
               value={numeroCartao}
-              onChange={(e) => setNumeroCartao(e.target.value)}
+              onChange={(e) => setNumeroCartao(formatarNumeroCartao(e.target.value))}
               leftIcon={<CreditCard size={16} />}
               required
             />
@@ -178,7 +197,7 @@ export function Passo3Checkout({
                 placeholder="MM/AA"
                 maxLength={5}
                 value={validade}
-                onChange={(e) => setValidade(e.target.value)}
+                onChange={(e) => setValidade(formatarValidade(e.target.value))}
                 required
               />
 
@@ -188,7 +207,7 @@ export function Passo3Checkout({
                 placeholder="123"
                 maxLength={4}
                 value={cvv}
-                onChange={(e) => setCvv(e.target.value)}
+                onChange={(e) => setCvv(e.target.value.replace(/\D/g, '').slice(0, 4))}
                 leftIcon={<Lock size={16} />}
                 required
               />

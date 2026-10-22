@@ -76,6 +76,10 @@ public class MercadoPagoApi {
             log.error("{}: {} (status {})", contexto,
                 apiException.getApiResponse() != null ? apiException.getApiResponse().getContent() : "sem corpo",
                 apiException.getStatusCode());
+        } else if (e instanceof org.springframework.web.client.RestClientResponseException restEx) {
+            log.error("{}: {} (status {})", contexto, restEx.getResponseBodyAsString(), restEx.getStatusCode());
+        } else {
+            log.error("{}: {}", contexto, e.getMessage());
         }
     }
 

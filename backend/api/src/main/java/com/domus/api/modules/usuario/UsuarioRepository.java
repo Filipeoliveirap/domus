@@ -40,6 +40,26 @@ public interface UsuarioRepository extends JpaRepository<Usuario, UUID> {
     """)
     Optional<SessaoDTO> findSessaoById(@Param("id") UUID id);
 
+    /** Projeção do cache do principal para o SecurityFilter sem tocar em proxies Lazy. */
+    @Query("""
+    SELECT new com.domus.api.modules.usuario.PrincipalCache(
+        u.id,
+        u.igreja.id,
+        u.pessoa.id,
+        u.role.id,
+        u.role.nome,
+        u.ativo,
+        u.igreja.statusTenant,
+        u.igreja.statusAssinatura,
+        u.igreja.igrejaMae.id,
+        u.igreja.motivoSuspensao,
+        u.igreja.plano
+    )
+    FROM Usuario u
+    WHERE u.id = :id
+    """)
+    Optional<PrincipalCache> findPrincipalCacheById(@Param("id") UUID id);
+
     /** Id da foto via FK, sem inicializar o proxy LAZY de {@code Foto}. */
     @Query("SELECT u.pessoa.foto.id FROM Usuario u WHERE u.id = :id")
     UUID findFotoIdById(@Param("id") UUID id);

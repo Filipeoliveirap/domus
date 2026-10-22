@@ -20,6 +20,7 @@ interface SelectMenuProps {
   className?: string
   ariaLabel?: string
   disabled?: boolean
+  direcao?: 'baixo' | 'cima' | 'auto'
 }
 
 /**
@@ -34,8 +35,10 @@ export function SelectMenu({
   className,
   ariaLabel,
   disabled = false,
+  direcao = 'baixo',
 }: SelectMenuProps) {
   const [aberto, setAberto] = useState(false)
+  const [abrirParaCima, setAbrirParaCima] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   useClickFora(ref, () => setAberto(false))
 
@@ -51,6 +54,27 @@ export function SelectMenu({
   const todas: OpcaoSelectMenu[] = placeholder ? [{ value: '', label: placeholder }, ...options] : options
   const selecionada = todas.find((o) => o.value === value)
 
+  function alternar() {
+    if (disabled) return
+    if (!aberto && ref.current) {
+      if (direcao === 'cima') {
+        setAbrirParaCima(true)
+      } else if (direcao === 'baixo') {
+        setAbrirParaCima(false)
+      } else {
+        const rect = ref.current.getBoundingClientRect()
+        const espacoAbaixo = window.innerHeight - rect.bottom
+        // Se tiver menos de 300px abaixo e mais espaço acima, abre pra cima
+        if (espacoAbaixo < 300 && rect.top > 180) {
+          setAbrirParaCima(true)
+        } else {
+          setAbrirParaCima(false)
+        }
+      }
+    }
+    setAberto((a) => !a)
+  }
+
   function escolher(valor: string) {
     onChange(valor)
     setAberto(false)
@@ -61,7 +85,7 @@ export function SelectMenu({
       <button
         type="button"
         className={styles.gatilho}
-        onClick={() => !disabled && setAberto((a) => !a)}
+        onClick={alternar}
         disabled={disabled}
         aria-haspopup="listbox"
         aria-expanded={aberto}
@@ -75,7 +99,11 @@ export function SelectMenu({
 
       {/* Painel fica montado — anima abrir E fechar (opacity + slide/scale). */}
       <div
-        className={clsx(styles.painel, aberto && styles.painelAberto)}
+        className={clsx(
+          styles.painel,
+          abrirParaCima && styles.painelCima,
+          aberto && styles.painelAberto
+        )}
         role="listbox"
         inert={!aberto}
       >

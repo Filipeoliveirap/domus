@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { FileText, User, Calendar, Repeat, Paperclip, X } from 'lucide-react'
 import { useFecharAnimado } from '@/hooks/useFecharAnimado'
 import { CampoData } from '@/components/common/CampoData/CampoData'
 import { Button } from '@/components/common/button/Button'
@@ -20,10 +21,11 @@ import type {
 } from '@/types/contas-a-pagar'
 import { contaSchema } from '@/lib/financeiro/contas-a-pagar/schemas'
 import type { ContaFormValues } from '@/lib/financeiro/contas-a-pagar/schemas'
+import { SelectMenu } from '@/components/common/SelectMenu/SelectMenu'
 import styles from './ModalContaForm.module.css'
 
 interface Props {
-  aberto: boolean
+  aberto?: boolean
   conta?: ContaResponse | null
   onClose: () => void
   onSubmit: (req: ContaRequest) => Promise<void>
@@ -40,6 +42,14 @@ const RECORRENCIA_OPCOES: { value: RecorrenciaTipo; label: string }[] = [
   { value: 'ANUAL', label: 'Anual' },
 ]
 
+function formatarValorParaInput(val: unknown): string {
+  if (val === null || val === undefined || val === '') return ''
+  if (typeof val === 'number') {
+    return Number.isFinite(val) ? val.toFixed(2) : ''
+  }
+  return String(val)
+}
+
 export function ModalContaForm({ aberto, conta, onClose, onSubmit }: Props) {
   const { saindo: estaSaindo, fechar: aoSair } = useFecharAnimado(onClose, 220)
   const { data: categorias } = useCategoriasSelect()
@@ -50,12 +60,20 @@ export function ModalContaForm({ aberto, conta, onClose, onSubmit }: Props) {
   const [anexo, setAnexo] = useState<AnexoUploadResponse | null>(null)
   const [anexoId, setAnexoId] = useState<string | null>(null)
 
-  const { register, handleSubmit, setValue, watch, reset, formState: { errors } } = useForm<ContaFormValues>({
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    reset,
+    formState: { errors },
+  } = useForm<ContaFormValues>({
     resolver: zodResolver(contaSchema),
     defaultValues: {
       descricao: conta?.descricao ?? '',
-      valor: conta?.valor ?? '',
+      valor: formatarValorParaInput(conta?.valor),
       vencimento: conta?.vencimento ?? '',
+      competencia: conta?.competencia ? conta.competencia.slice(0, 7) : '',
       beneficiario: {
         pessoaId: conta?.beneficiario.pessoaId ?? null,
         texto: conta?.beneficiario.texto ?? '',
@@ -75,8 +93,9 @@ export function ModalContaForm({ aberto, conta, onClose, onSubmit }: Props) {
     if (aberto) {
       reset({
         descricao: conta?.descricao ?? '',
-        valor: conta?.valor ?? '',
+        valor: formatarValorParaInput(conta?.valor),
         vencimento: conta?.vencimento ?? '',
+        competencia: conta?.competencia ? conta.competencia.slice(0, 7) : '',
         beneficiario: {
           pessoaId: conta?.beneficiario.pessoaId ?? null,
           texto: conta?.beneficiario.texto ?? '',
@@ -98,19 +117,27 @@ export function ModalContaForm({ aberto, conta, onClose, onSubmit }: Props) {
   }, [aberto, conta, reset])
 
   useEffect(() => {
-    if (aberto) document.body.style.overflow = 'hidden'
-    else document.body.style.overflow = ''
-    return () => { document.body.style.overflow = '' }
-  }, [aberto])
+    const anterior = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = anterior
+    }
+  }, [])
 
   async function aoSubmeter(dados: ContaFormValues) {
+    let competenciaFormatada: string | undefined = undefined
+    if (dados.competencia && dados.competencia.trim().length > 0) {
+      competenciaFormatada =
+        dados.competencia.length === 7 ? `${dados.competencia}-01` : dados.competencia
+    }
+
     const req: ContaRequest = {
       descricao: dados.descricao || null,
       valor: dados.valor,
       vencimento: dados.vencimento,
       beneficiario: dados.beneficiario,
       categoriaId: dados.categoriaId || null,
-      competencia: undefined,
+      competencia: competenciaFormatada,
       documentoNumero: undefined,
       recorrencia: temRecorrencia
         ? {
@@ -124,7 +151,7 @@ export function ModalContaForm({ aberto, conta, onClose, onSubmit }: Props) {
     }
     try {
       await onSubmit(req)
-      notificar.sucesso(conta ? 'Conta atualizada' : 'Conta cadastrada')
+      notificar.sucesso(conta ? 'Conta atualizada' : 'Conta cadastrada com sucesso')
     } catch {
       notificar.erro('Erro ao salvar', 'Tente novamente.')
     }
@@ -132,192 +159,287 @@ export function ModalContaForm({ aberto, conta, onClose, onSubmit }: Props) {
 
   const valorWatch = watch('valor')
 
-  if (!aberto && !estaSaindo) return null
+  if (aberto === false) return null
 
   return (
     <div
       className={`${styles.overlayer} ${estaSaindo ? styles.saindo : ''}`}
-      onClick={(e) => { if (e.target === e.currentTarget) aoSair() }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) aoSair()
+      }}
       role="dialog"
       aria-modal="true"
       aria-label={conta ? 'Editar conta a pagar' : 'Nova conta a pagar'}
     >
       <div className={styles.modal}>
+        {/* Header */}
         <div className={styles.header}>
-          <h2 className={styles.titulo}>
-            {conta ? 'Editar conta' : 'Nova conta a pagar'}
-          </h2>
+          <div className={styles.headerTexto}>
+            <h2 className={styles.titulo}>
+              {conta ? 'Editar conta a pagar' : 'Nova conta a pagar'}
+            </h2>
+            <p className={styles.subtitulo}>
+              {conta
+                ? 'Atualize os dados e agendamentos desta despesa.'
+                : 'Cadastre os compromissos e vencimentos financeiros da igreja.'}
+            </p>
+          </div>
           <button className={styles.btnFechar} onClick={aoSair} aria-label="Fechar">
-            ×
+            <X size={18} />
           </button>
         </div>
 
+        {/* Formulário */}
         <form
           id="conta-form"
           className={styles.form}
           onSubmit={handleSubmit(aoSubmeter)}
           noValidate
         >
-          <div className={styles.grid}>
-            {/* Descrição */}
-            <div className={styles.campo}>
-              <label className={styles.label} htmlFor="descricao">Descrição</label>
-              <input
-                id="descricao"
-                type="text"
-                className={`${styles.input} ${errors.descricao ? styles.inputErro : ''}`}
-                placeholder="Ex: Aluguel do salão, Conta de luz..."
-                {...register('descricao')}
-              />
-              {errors.descricao && (
-                <span className={styles.erro}>{errors.descricao.message}</span>
-              )}
+          {/* Seção 1: Identificação da Conta */}
+          <div className={styles.secao}>
+            <div className={styles.secaoHeader}>
+              <FileText size={15} className={styles.secaoIcone} aria-hidden="true" />
+              <span className={styles.secaoTitulo}>Identificação da conta</span>
             </div>
 
-            {/* Beneficiário */}
+            <div className={styles.grid2}>
+              <div className={`${styles.campo} ${styles.colFull}`}>
+                <label className={styles.label} htmlFor="descricao">
+                  Descrição da conta <span className={styles.opcional}>(Opcional)</span>
+                </label>
+                <input
+                  id="descricao"
+                  type="text"
+                  className={`${styles.input} ${errors.descricao ? styles.inputErro : ''}`}
+                  placeholder="Ex: Aluguel do templo, Energia elétrica, Compra de cabos de som..."
+                  {...register('descricao')}
+                />
+                {errors.descricao && (
+                  <span className={styles.erro}>{errors.descricao.message}</span>
+                )}
+              </div>
+
+              <div className={`${styles.campo} ${styles.colFull}`}>
+                <label className={styles.label} id="label-categoria">
+                  Categoria financeira
+                </label>
+                <SelectMenu
+                  value={watch('categoriaId') ?? ''}
+                  onChange={(v) =>
+                    setValue('categoriaId', v || null, { shouldValidate: true, shouldDirty: true })
+                  }
+                  options={categorias?.map((cat) => ({ value: cat.id, label: cat.nome })) ?? []}
+                  placeholder="Selecione a categoria..."
+                  ariaLabel="Categoria financeira"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Seção 2: Beneficiário */}
+          <div className={styles.secaoCard}>
+            <div className={styles.secaoHeader}>
+              <User size={15} className={styles.secaoIcone} aria-hidden="true" />
+              <span className={styles.secaoTitulo}>Quem vai receber? (Beneficiário)</span>
+            </div>
+
             <BeneficiarioField
               value={watch('beneficiario')}
               onChange={(v) => setValue('beneficiario', v, { shouldValidate: true })}
               erroPessoa={errors.beneficiario?.pessoaId?.message}
               erroTexto={errors.beneficiario?.texto?.message}
+              label=""
             />
+          </div>
 
-            {/* Valor */}
-            <div className={styles.campo}>
-              <label className={styles.label} htmlFor="valor">Valor (R$)</label>
-              <input
-                id="valor"
-                type="text"
-                inputMode="numeric"
-                className={`${styles.input} ${errors.valor ? styles.inputErro : ''}`}
-                placeholder="R$ 0,00"
-                value={formatarValorDigitado(valorWatch)}
-                onChange={(e) => {
-                  const digitos = e.target.value.replace(/\D/g, '')
-                  const centavos = parseInt(digitos || '0', 10)
-                  const emReais = (centavos / 100).toFixed(2)
-                  setValue('valor', digitos === '' ? '' : emReais, { shouldValidate: true, shouldDirty: true })
-                }}
-              />
-              {errors.valor && (
-                <span className={styles.erro}>{errors.valor.message}</span>
-              )}
+          {/* Seção 3: Valores & Prazos */}
+          <div className={styles.secao}>
+            <div className={styles.secaoHeader}>
+              <Calendar size={15} className={styles.secaoIcone} aria-hidden="true" />
+              <span className={styles.secaoTitulo}>Valores e Vencimento</span>
             </div>
 
-            {/* Vencimento */}
-            <div className={styles.campo}>
-              <label className={styles.label} htmlFor="vencimento">Vencimento</label>
-              <CampoData
-                id="vencimento"
-                value={watch('vencimento')}
-                onChange={(v) => setValue('vencimento', v, { shouldValidate: true })}
-                erro={errors.vencimento?.message}
-              />
-            </div>
+            <div className={styles.grid3}>
+              {/* Valor Previsto */}
+              <div className={styles.campo}>
+                <label className={styles.label} htmlFor="valor">
+                  Valor Previsto <span className={styles.obrigatorio}>*</span>
+                </label>
+                <div className={styles.inputMoedaWrapper}>
+                  <input
+                    id="valor"
+                    type="text"
+                    inputMode="numeric"
+                    className={`${styles.inputMoeda} ${errors.valor ? styles.inputErro : ''}`}
+                    placeholder="R$ 0,00"
+                    value={formatarValorDigitado(String(valorWatch ?? ''))}
+                    onChange={(e) => {
+                      const digitos = e.target.value.replace(/\D/g, '')
+                      const centavos = parseInt(digitos || '0', 10)
+                      const emReais = (centavos / 100).toFixed(2)
+                      setValue('valor', digitos === '' ? '' : emReais, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      })
+                    }}
+                  />
+                </div>
+                {errors.valor && <span className={styles.erro}>{errors.valor.message}</span>}
+              </div>
 
-            {/* Categoria */}
-            <div className={styles.campo}>
-              <label className={styles.label} htmlFor="categoria">Categoria</label>
-              <select
-                id="categoria"
-                className={styles.select}
-                {...register('categoriaId')}
-              >
-                <option value="">Selecione</option>
-                {categorias?.map((cat) => (
-                  <option key={cat.id} value={cat.id}>{cat.nome}</option>
-                ))}
-              </select>
-            </div>
+              {/* Data de Vencimento */}
+              <div className={styles.campo}>
+                <label className={styles.label} htmlFor="vencimento">
+                  Data de Vencimento <span className={styles.obrigatorio}>*</span>
+                </label>
+                <CampoData
+                  id="vencimento"
+                  value={watch('vencimento')}
+                  onChange={(v) => setValue('vencimento', v, { shouldValidate: true })}
+                  erro={errors.vencimento?.message}
+                />
+              </div>
 
-            {/* Observações */}
-            <div className={`${styles.campo} ${styles.full}`}>
-              <label className={styles.label} htmlFor="observacoes">Observações</label>
-              <textarea
-                id="observacoes"
-                className={styles.textarea}
-                placeholder="Informações adicionais..."
-                rows={2}
-                {...register('observacoes')}
-              />
+              {/* Mês de Referência (Competência) */}
+              <div className={styles.campo}>
+                <label
+                  className={styles.label}
+                  htmlFor="competencia"
+                  title="Mês em que o fato/despesa ocorreu nos relatórios contábeis"
+                >
+                  Mês Ref. (Competência)
+                </label>
+                <input
+                  id="competencia"
+                  type="month"
+                  className={`${styles.input} ${styles.inputMes}`}
+                  aria-label="Mês de referência ou competência da despesa"
+                  {...register('competencia')}
+                />
+                <span className={styles.dicaCampo}>
+                  Se vazio, assume o mês de vencimento.
+                </span>
+              </div>
             </div>
           </div>
 
-          {/* Recorrência toggle */}
-          <div className={styles.secao}>
-            <label className={styles.toggleLinha}>
-              <span className={styles.toggleTexto}>Repetir</span>
+          {/* Seção 4: Repetição / Recorrência */}
+          <div className={styles.secaoCard}>
+            <div className={styles.toggleLinha}>
+              <div className={styles.toggleInfo}>
+                <div className={styles.toggleTituloWrapper}>
+                  <Repeat size={16} className={styles.toggleIcone} aria-hidden="true" />
+                  <span className={styles.toggleTitulo}>Esta conta se repete?</span>
+                </div>
+                <span className={styles.toggleDescricao}>
+                  Ative para despesas mensais, fixas ou parceladas no carnê/cartão.
+                </span>
+              </div>
+
               <button
                 type="button"
                 className={`${styles.toggle} ${temRecorrencia ? styles.toggleOn : ''}`}
                 onClick={() => setTemRecorrencia((v) => !v)}
                 aria-pressed={temRecorrencia}
+                aria-label="Ativar repetição de despesa"
               >
                 <span className={styles.toggleThumb} />
               </button>
-            </label>
+            </div>
 
             <Colapsavel aberto={temRecorrencia}>
-              <div className={styles.grid}>
-                <div className={styles.campo}>
-                  <label className={styles.label} htmlFor="recorrencia">Frequência</label>
-                  <select
-                    id="recorrencia"
-                    className={styles.select}
-                    {...register('recorrencia.tipo')}
-                  >
-                    {RECORRENCIA_OPCOES.map((o) => (
-                      <option key={o.value} value={o.value}>{o.label}</option>
-                    ))}
-                  </select>
-                </div>
+              <div className={styles.recorrenciaConteudo}>
+                <div className={styles.grid3}>
+                  <div className={styles.campo}>
+                    <label className={styles.label} id="label-recorrencia">
+                      Frequência
+                    </label>
+                    <SelectMenu
+                      value={watch('recorrencia.tipo') ?? 'MENSAL'}
+                      onChange={(v) =>
+                        setValue('recorrencia.tipo', (v || 'MENSAL') as RecorrenciaTipo, {
+                          shouldValidate: true,
+                          shouldDirty: true,
+                        })
+                      }
+                      options={RECORRENCIA_OPCOES}
+                      ariaLabel="Frequência"
+                    />
+                  </div>
 
-                <div className={styles.campo}>
-                  <label className={styles.label} htmlFor="parcelaAtual">Parcela atual</label>
-                  <input
-                    id="parcelaAtual"
-                    type="number"
-                    min="1"
-                    className={styles.input}
-                    {...register('recorrencia.parcelaAtual')}
-                  />
-                </div>
+                  <div className={styles.campo}>
+                    <label className={styles.label} htmlFor="parcelaAtual">
+                      Parcela atual
+                    </label>
+                    <input
+                      id="parcelaAtual"
+                      type="number"
+                      min="1"
+                      placeholder="1"
+                      className={styles.input}
+                      {...register('recorrencia.parcelaAtual')}
+                    />
+                  </div>
 
-                <div className={styles.campo}>
-                  <label className={styles.label} htmlFor="totalParcelas">Total de parcelas</label>
-                  <input
-                    id="totalParcelas"
-                    type="number"
-                    min="1"
-                    className={styles.input}
-                    placeholder="Em branco = sem fim"
-                    {...register('recorrencia.totalParcelas')}
-                  />
+                  <div className={styles.campo}>
+                    <label className={styles.label} htmlFor="totalParcelas">
+                      Total de parcelas
+                    </label>
+                    <input
+                      id="totalParcelas"
+                      type="number"
+                      min="1"
+                      className={styles.input}
+                      placeholder="Vazio = contínua"
+                      {...register('recorrencia.totalParcelas')}
+                    />
+                  </div>
                 </div>
               </div>
             </Colapsavel>
           </div>
 
-          {/* Anexo */}
+          {/* Seção 5: Documentos & Observações */}
           <div className={styles.secao}>
-            <label className={styles.label}>Anexo</label>
-            <UploadAnexo
-              valor={anexoId}
-              anexo={anexo}
-              onChange={(id) => setAnexoId(id)}
-              onAnexoChange={(a) => setAnexo(a)}
-            />
+            <div className={styles.secaoHeader}>
+              <Paperclip size={15} className={styles.secaoIcone} aria-hidden="true" />
+              <span className={styles.secaoTitulo}>Comprovante & Observações</span>
+            </div>
+
+            <div className={styles.grid2}>
+              <div className={styles.colFull}>
+                <UploadAnexo
+                  valor={anexoId}
+                  anexo={anexo}
+                  onChange={(id) => setAnexoId(id)}
+                  onAnexoChange={(a) => setAnexo(a)}
+                />
+              </div>
+
+              <div className={`${styles.campo} ${styles.colFull}`}>
+                <label className={styles.label} htmlFor="observacoes">
+                  Observações internas
+                </label>
+                <textarea
+                  id="observacoes"
+                  className={styles.textarea}
+                  placeholder="Informações adicionais para a tesouraria (código do boleto, autorizações...)"
+                  rows={2}
+                  {...register('observacoes')}
+                />
+              </div>
+            </div>
           </div>
         </form>
 
+        {/* Rodapé */}
         <div className={styles.footer}>
-          <Button variant="ghost" onClick={aoSair}>Cancelar</Button>
-          <Button
-            type="submit"
-            form="conta-form"
-            variant="primary"
-          >
-            {conta ? 'Salvar alterações' : 'Cadastrar'}
+          <Button variant="ghost" onClick={aoSair}>
+            Cancelar
+          </Button>
+          <Button type="submit" form="conta-form" variant="primary">
+            {conta ? 'Salvar alterações' : 'Cadastrar conta'}
           </Button>
         </div>
       </div>

@@ -9,6 +9,7 @@ import { Input } from '@/components/common/input/Input'
 import { Button } from '@/components/common/button/Button'
 import { UploadFoto } from '@/components/common/UploadFoto/UploadFoto'
 import { notificar } from '@/components/common/Notificacao/notificar'
+import axios from 'axios'
 import type { MinisterioResponse } from '@/types/ministerio.type'
 import styles from './ModalMinisterioForm.module.css'
 
@@ -69,7 +70,11 @@ export function ModalMinisterioForm({ ministerio, onClose }: Props) {
         await criar.mutateAsync({ nome, fotoId })
       }
       fechar()
-    } catch {
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err) && (err.response?.data as { error?: string })?.error?.startsWith('ASSINATURA_PAUSADA_')) {
+        fechar()
+        return
+      }
       // erro já notificado pela mutation; modal fica aberto para o usuário tentar de novo.
     }
   }

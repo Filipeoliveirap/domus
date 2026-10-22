@@ -9,15 +9,28 @@ import org.springframework.transaction.annotation.Transactional;
 public class AssinaturaWebhookService {
 
     private final IgrejaRepository igrejaRepository;
+    private final MercadoPagoSubscriptionService mpSubscriptionService;
 
-    public AssinaturaWebhookService(IgrejaRepository igrejaRepository) {
+    public AssinaturaWebhookService(IgrejaRepository igrejaRepository,
+                                    MercadoPagoSubscriptionService mpSubscriptionService) {
         this.igrejaRepository = igrejaRepository;
+        this.mpSubscriptionService = mpSubscriptionService;
     }
 
     @Transactional
     public void processarWebhookAssinatura(String preapprovalId, String statusMp) {
+        if (statusMp == null || statusMp.isBlank()) {
+            statusMp = mpSubscriptionService.consultarStatus(preapprovalId);
+        }
+
+        if (statusMp == null || statusMp.isBlank()) {
+            return;
+        }
+
+        final String finalStatus = statusMp;
+
         igrejaRepository.findByMpPreapprovalId(preapprovalId).ifPresent(igreja -> {
-            StatusAssinatura novoStatus = switch (statusMp.toLowerCase()) {
+            StatusAssinatura novoStatus = switch (finalStatus.toLowerCase()) {
                 case "authorized" -> StatusAssinatura.ATIVA;
                 case "paused" -> StatusAssinatura.PAUSADA;
                 case "cancelled" -> StatusAssinatura.CANCELADA;

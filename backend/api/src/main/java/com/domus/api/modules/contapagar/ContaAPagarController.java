@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/contas-a-pagar")
+@RequestMapping({"/contas-a-pagar", "/financeiro/contas-a-pagar"})
 @RequiredArgsConstructor
 @Validated
 public class ContaAPagarController {
@@ -186,6 +186,7 @@ public class ContaAPagarController {
     @GetMapping("/{contaId}/anexos/{anexoId}")
     public void baixarAnexo(@PathVariable UUID contaId,
                             @PathVariable UUID anexoId,
+                            @RequestParam(value = "download", defaultValue = "false") boolean download,
                             HttpServletResponse response)
             throws IOException {
         exigirFinanceiro();
@@ -193,8 +194,9 @@ public class ContaAPagarController {
         byte[] bytes = service.lerAnexo(anexoId, contaId, igrejaId);
         AnexoUploadResponse anexo = service.buscarAnexoMeta(anexoId, contaId, igrejaId);
         response.setContentType(anexo.tipo());
+        String disposition = download ? "attachment" : "inline";
         response.setHeader("Content-Disposition",
-                "attachment; filename=\"" + anexo.nomeOriginal() + "\"");
+                disposition + "; filename=\"" + anexo.nomeOriginal() + "\"");
         response.getOutputStream().write(bytes);
     }
 

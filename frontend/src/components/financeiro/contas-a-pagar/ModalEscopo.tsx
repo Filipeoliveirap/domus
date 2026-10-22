@@ -7,7 +7,7 @@ import type { EscopoEdicaoSerie } from '@/types/contas-a-pagar'
 import styles from './ModalEscopo.module.css'
 
 interface Props {
-  aberto: boolean
+  aberto?: boolean
   titulo: string
   acao: 'editar' | 'excluir'
   onClose: () => void
@@ -27,7 +27,15 @@ export function ModalEscopo({
 }: Props) {
   const { saindo: estaSaindo, fechar: aoSair } = useFecharAnimado(onClose, 200)
 
-  if (!aberto && !estaSaindo) return null
+  useEffect(() => {
+    const anterior = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = anterior
+    }
+  }, [])
+
+  if (aberto === false) return null
 
   return (
     <div

@@ -10,6 +10,7 @@ interface Props {
   data?: PagedResponse<ContaResponse>
   carregando?: boolean
   destaqueId?: string | null
+  onVerDetalhe?: (conta: ContaResponse) => void
   onEditar: (conta: ContaResponse) => void
   onExcluir: (conta: ContaResponse) => void
   onPagar: (conta: ContaResponse) => void
@@ -21,6 +22,7 @@ export function ContasAPagarTabela({
   data,
   carregando,
   destaqueId,
+  onVerDetalhe,
   onEditar,
   onExcluir,
   onPagar,
@@ -78,6 +80,7 @@ export function ContasAPagarTabela({
                 key={conta.id}
                 conta={conta}
                 destaqueId={destaqueId}
+                onVerDetalhe={onVerDetalhe}
                 onEditar={onEditar}
                 onExcluir={onExcluir}
                 onPagar={onPagar}

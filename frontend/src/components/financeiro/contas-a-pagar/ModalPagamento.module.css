@@ -16,6 +16,10 @@
   animation: fadeOut 200ms ease forwards;
 }
 
+.saindo .modal {
+  animation: slideDown 200ms ease forwards;
+}
+
 @keyframes fadeIn {
   from { opacity: 0; }
   to   { opacity: 1; }
@@ -26,6 +30,11 @@
   to   { opacity: 0; }
 }
 
+@keyframes slideDown {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(16px); }
+}
+
 .modal {
   background: var(--color-bg-white);
   border-radius: var(--radius-lg);
@@ -33,7 +42,7 @@
   max-width: 440px;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
   animation: slideUp var(--transition-normal) ease;
-  overflow: hidden;
+  overflow: visible;
 }
 
 @keyframes slideUp {
@@ -46,6 +55,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 20px 20px 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 }
 
 .titulo {
@@ -118,6 +128,8 @@
 /* Form */
 .form {
   padding: 20px;
+  position: relative;
+  z-index: 10;
 }
 
 .campos {
@@ -183,11 +195,14 @@
 
 /* Footer */
 .footer {
+  position: relative;
+  z-index: 1;
   display: flex;
   justify-content: flex-end;
   gap: 10px;
   padding: 16px 20px;
   border-top: 1px solid var(--color-border);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
 }
 
 /* ─── Mobile: bottom-sheet ─── */

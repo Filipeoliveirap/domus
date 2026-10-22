@@ -120,7 +120,7 @@ public class Igreja {
     @JoinColumn(name = "igreja_mae_id")
     private Igreja igrejaMae;
 
-    @Column(name = "codigo_vinculo", length = 9, unique = true)
+    @Column(name = "codigo_vinculo", length = 20, unique = true)
     private String codigoVinculo;
 
     @Column(name = "codigo_gerado_em")

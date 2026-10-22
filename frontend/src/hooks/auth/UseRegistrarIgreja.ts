@@ -21,7 +21,7 @@ export function useRegistrarIgreja () {
     const [direcaoPasso, setDirecaoPasso] = useState<1 | -1>(1)
     const [dataPasso1, setDataPasso1] = useState<RegistrarIgrejaFormData1 | null>(null)
     const [dataPasso2, setDataPasso2] = useState<RegistrarIgrejaFormData2 | null>(null)
-    const [dadosSucesso, setDadosSucesso] = useState<{ nome: string; nomeIgreja: string } | null>(null)
+    const [dadosSucesso, setDadosSucesso] = useState<{ nome: string; nomeIgreja: string; codigoVinculo?: string | null } | null>(null)
     const [googleData, setGoogleData] = useState<{ idToken: string; nome: string; email: string } | null>(null)
     const [aceitouTermosGoogle, setAceitouTermosGoogle] = useState(false)
 
@@ -139,6 +139,7 @@ export function useRegistrarIgreja () {
             setDadosSucesso({
                 nome: response.nome,
                 nomeIgreja: dataPasso1.nomeIgreja,
+                codigoVinculo: response.codigoVinculo,
             })
             setDirecaoPasso(1)
             setPasso(4)

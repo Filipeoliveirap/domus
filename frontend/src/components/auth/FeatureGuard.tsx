@@ -47,7 +47,7 @@ export default function FeatureGuard({
     fallback,
     children
 }: FeatureGuardProps) {
-    const { temFeature } = usePlanoFeatures(featuresHabilitadas);
+    const { temFeature } = usePlanoFeatures();
 
     if (!temFeature(feature)) {
         return <>{fallback || <BannerUpgradePlano featureNome={feature} />}</>;

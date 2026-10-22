@@ -23,7 +23,12 @@ export function useCriarMinisterio() {
       invalidarCache(queryClient, 'ministerio')
       notificar.sucesso(`${ministerio.singular} criada.`)
     },
-    onError: (error: unknown) => notificar.erro(`Não foi possível criar a ${ministerio.singular.toLowerCase()}`, mensagemErro(error, 'Tente novamente.')),
+    onError: (error: unknown) => {
+      if (axios.isAxiosError(error) && (error.response?.data as { error?: string })?.error?.startsWith('ASSINATURA_PAUSADA_')) {
+        return
+      }
+      notificar.erro(`Não foi possível criar a ${ministerio.singular.toLowerCase()}`, mensagemErro(error, 'Tente novamente.'))
+    },
   })
 }
 
@@ -36,7 +41,12 @@ export function useAtualizarMinisterio(id: string) {
       invalidarCache(queryClient, 'ministerio')
       notificar.sucesso(`${ministerio.singular} atualizada.`)
     },
-    onError: (error: unknown) => notificar.erro(`Não foi possível atualizar a ${ministerio.singular.toLowerCase()}`, mensagemErro(error, 'Tente novamente.')),
+    onError: (error: unknown) => {
+      if (axios.isAxiosError(error) && (error.response?.data as { error?: string })?.error?.startsWith('ASSINATURA_PAUSADA_')) {
+        return
+      }
+      notificar.erro(`Não foi possível atualizar a ${ministerio.singular.toLowerCase()}`, mensagemErro(error, 'Tente novamente.'))
+    },
   })
 }
 

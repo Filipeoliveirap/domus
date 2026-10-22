@@ -56,7 +56,7 @@ public class MercadoPagoSubscriptionService {
     }
 
     public void alterarPlano(String preapprovalId, PlanoAssinatura novoPlano) {
-        if (preapprovalId == null || preapprovalId.isBlank()) {
+        if (preapprovalId == null || preapprovalId.isBlank() || preapprovalId.startsWith("preapp_dev_")) {
             return;
         }
 
@@ -71,7 +71,7 @@ public class MercadoPagoSubscriptionService {
     }
 
     public void atualizarCartao(String preapprovalId, String cardTokenId) {
-        if (preapprovalId == null || preapprovalId.isBlank()) {
+        if (preapprovalId == null || preapprovalId.isBlank() || preapprovalId.startsWith("preapp_dev_")) {
             return;
         }
 
@@ -83,7 +83,7 @@ public class MercadoPagoSubscriptionService {
     }
 
     public void cancelarAssinatura(String preapprovalId) {
-        if (preapprovalId == null || preapprovalId.isBlank()) {
+        if (preapprovalId == null || preapprovalId.isBlank() || preapprovalId.startsWith("preapp_dev_")) {
             return;
         }
 
@@ -95,7 +95,7 @@ public class MercadoPagoSubscriptionService {
     }
 
     public void reativarAssinatura(String preapprovalId) {
-        if (preapprovalId == null || preapprovalId.isBlank()) {
+        if (preapprovalId == null || preapprovalId.isBlank() || preapprovalId.startsWith("preapp_dev_")) {
             return;
         }
 
@@ -104,5 +104,20 @@ public class MercadoPagoSubscriptionService {
         );
 
         mercadoPagoClient.atualizarAssinaturaPreapproval(saasAccessToken, preapprovalId, body);
+    }
+
+    public String consultarStatus(String preapprovalId) {
+        if (preapprovalId == null || preapprovalId.isBlank()) {
+            return null;
+        }
+        if (preapprovalId.startsWith("preapp_dev_")) {
+            return "authorized";
+        }
+
+        Map<?, ?> resp = mercadoPagoClient.consultarAssinaturaPreapproval(saasAccessToken, preapprovalId);
+        if (resp != null && resp.get("status") instanceof String status) {
+            return status;
+        }
+        return null;
     }
 }

@@ -76,10 +76,31 @@
   gap: 2px;
 }
 
+.linkAnexo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-primary);
+  text-decoration: none;
+  font-weight: var(--font-weight-medium);
+  max-width: 100%;
+  overflow: hidden;
+  transition: opacity var(--transition-fast);
+}
+
+.linkAnexo:hover {
+  text-decoration: underline;
+  opacity: 0.85;
+}
+
+.iconeLink {
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+
 .nomeAnexo {
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
-  color: var(--color-text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

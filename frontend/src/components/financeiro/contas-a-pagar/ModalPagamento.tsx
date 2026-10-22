@@ -11,10 +11,11 @@ import { notificar } from '@/components/common/Notificacao/notificar'
 import type { ContaResponse, RegistrarPagamentoRequest, FormaPagamento } from '@/types/contas-a-pagar'
 import { pagamentoSchema } from '@/lib/financeiro/contas-a-pagar/schemas'
 import type { PagamentoFormValues } from '@/lib/financeiro/contas-a-pagar/schemas'
+import { SelectMenu } from '@/components/common/SelectMenu/SelectMenu'
 import styles from './ModalPagamento.module.css'
 
 interface Props {
-  aberto: boolean
+  aberto?: boolean
   conta: ContaResponse | null
   onClose: () => void
   onSubmit: (req: RegistrarPagamentoRequest) => Promise<void>
@@ -33,39 +34,52 @@ const MEIO_OPCOES: { value: FormaPagamento; label: string }[] = [
 export function ModalPagamento({ aberto, conta, onClose, onSubmit }: Props) {
   const { saindo: estaSaindo, fechar: aoSair } = useFecharAnimado(onClose, 200)
 
+  const restante = conta ? (parseFloat(conta.valor) - parseFloat(conta.valorPago)) : 0
+  const hoje = new Date().toISOString().split('T')[0]
+
   const { register, handleSubmit, setValue, reset, watch, formState: { errors } } = useForm<PagamentoFormValues>({
     resolver: zodResolver(pagamentoSchema),
     defaultValues: {
-      valor: '',
-      data: '',
+      valor: restante > 0 ? restante.toFixed(2) : '',
+      data: hoje,
       meioPagamento: 'PIX',
       observacao: '',
     },
   })
 
   const valorDebitado = watch('valor')
-  const restante = conta ? (parseFloat(conta.valor) - parseFloat(conta.valorPago)) : 0
   const valorDigitado = parseFloat(valorDebitado) || 0
   const totalDebitado = Math.min(valorDigitado, restante)
 
   useEffect(() => {
-    if (aberto && conta) {
+    if (conta) {
       const restanteCalc = parseFloat(conta.valor) - parseFloat(conta.valorPago)
-      const hoje = new Date().toISOString().split('T')[0]
+      const dataAtual = new Date().toISOString().split('T')[0]
       reset({
-        valor: restanteCalc.toFixed(2),
-        data: hoje,
+        valor: restanteCalc > 0 ? restanteCalc.toFixed(2) : '',
+        data: dataAtual,
         meioPagamento: 'PIX',
         observacao: '',
       })
     }
-  }, [aberto, conta, reset])
+  }, [conta, reset])
 
   useEffect(() => {
-    if (aberto) document.body.style.overflow = 'hidden'
-    else document.body.style.overflow = ''
-    return () => { document.body.style.overflow = '' }
-  }, [aberto])
+    const anterior = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = anterior
+    }
+  }, [])
+
+  // Tecla Escape para fechar modal
+  useEffect(() => {
+    const aoTeclar = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') aoSair()
+    }
+    document.addEventListener('keydown', aoTeclar)
+    return () => document.removeEventListener('keydown', aoTeclar)
+  }, [aoSair])
 
   async function aoSubmeter(dados: PagamentoFormValues) {
     if (!conta) return
@@ -86,7 +100,7 @@ export function ModalPagamento({ aberto, conta, onClose, onSubmit }: Props) {
     }
   }
 
-  if (!aberto && !estaSaindo) return null
+  if (aberto === false) return null
 
   return (
     <div
@@ -171,16 +185,18 @@ export function ModalPagamento({ aberto, conta, onClose, onSubmit }: Props) {
 
             {/* Meio de pagamento */}
             <div className={styles.campo}>
-              <label className={styles.label} htmlFor="pgt-meio">Meio de pagamento</label>
-              <select
-                id="pgt-meio"
-                className={styles.select}
-                {...register('meioPagamento')}
-              >
-                {MEIO_OPCOES.map((o) => (
-                  <option key={o.value} value={o.value}>{o.label}</option>
-                ))}
-              </select>
+              <label className={styles.label} id="label-pgt-meio">Meio de pagamento</label>
+              <SelectMenu
+                value={watch('meioPagamento') ?? 'PIX'}
+                onChange={(v) =>
+                  setValue('meioPagamento', (v || 'PIX') as FormaPagamento, {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  })
+                }
+                options={MEIO_OPCOES}
+                ariaLabel="Meio de pagamento"
+              />
             </div>
 
             {/* Observação */}

@@ -1,10 +1,11 @@
 'use client'
 
-import { useRef, useState, useMemo } from 'react'
-import { Search } from 'lucide-react'
+import { useRef, useState, useEffect } from 'react'
+import { Search, X, User } from 'lucide-react'
 import { clsx } from 'clsx'
 import { useDebounce } from '@/hooks/useDebounce'
 import { usePessoas } from '@/hooks/pessoa/usePessoas'
+import { useClickFora } from '@/hooks/useClickFora'
 import type { BeneficiarioInput } from '@/types/contas-a-pagar'
 import styles from './BeneficiarioField.module.css'
 
@@ -27,59 +28,91 @@ export function BeneficiarioField({
   label = 'Beneficiário',
   disabled,
 }: BeneficiarioFieldProps) {
-  const modoPessoa = value.pessoaId !== null || !value.texto
+  const [modo, setModo] = useState<'pessoa' | 'avulso'>(() => {
+    return Boolean(value?.texto) ? 'avulso' : 'pessoa'
+  })
+  const modoPessoa = modo === 'pessoa'
+
   const [busca, setBusca] = useState('')
   const [menuAberto, setMenuAberto] = useState(false)
+  const [nomeSelecionado, setNomeSelecionado] = useState<string>('')
   const ref = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
 
-  const debouncedBusca = useDebounce(busca, 200)
+  // Sincroniza o modo quando value externo mudar
+  useEffect(() => {
+    if (value?.pessoaId) {
+      setModo('pessoa')
+    } else if (value?.texto) {
+      setModo('avulso')
+    }
+  }, [value?.pessoaId, value?.texto])
 
-  const { data: pessoas } = usePessoas({
+  // Fecha o dropdown ao clicar fora do componente
+  useClickFora(ref, () => setMenuAberto(false))
+
+  // Fecha o dropdown com tecla Escape
+  useEffect(() => {
+    if (!menuAberto) return
+    const aoTeclar = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuAberto(false)
+    }
+    document.addEventListener('keydown', aoTeclar)
+    return () => document.removeEventListener('keydown', aoTeclar)
+  }, [menuAberto])
+
+  const debouncedBusca = useDebounce(busca, 250)
+
+  const { data: pessoasData, isLoading: buscando } = usePessoas({
     q: debouncedBusca,
     page: 0,
     size: TAMANHO_BUSCA,
     vinculo: '',
   })
 
-  // Deriva o nome da pessoa selecionada a partir da lista quando o prop muda
-  const nomeDaPessoaSelecionada = useMemo(() => {
-    if (!value.pessoaId) return ''
-    const encontrada = pessoas?.content.find((p) => p.id === value.pessoaId)
-    return encontrada?.nome ?? ''
-  }, [value.pessoaId, pessoas?.content])
+  const pessoas = pessoasData?.content ?? []
 
-  // Atualiza o nome visivel quando o prop muda ou a busca retorna
-  const nomeVisivel = nomeDaPessoaSelecionada || (modoPessoa ? '' : value.texto ?? '')
+  // Sincroniza o nome da pessoa caso value.pessoaId venha preenchido de fora (edição)
+  useEffect(() => {
+    if (!value.pessoaId) {
+      setNomeSelecionado('')
+      return
+    }
+    const encontrada = pessoas.find((p) => p.id === value.pessoaId)
+    if (encontrada) {
+      setNomeSelecionado(encontrada.nome)
+    }
+  }, [value.pessoaId, pessoas])
 
   function selecionarPessoa(p: { id: string; nome: string }) {
+    setNomeSelecionado(p.nome)
     onChange({ pessoaId: p.id, texto: null })
     setBusca('')
     setMenuAberto(false)
+  }
+
+  function removerPessoaSelecionada() {
+    setNomeSelecionado('')
+    onChange({ pessoaId: null, texto: null })
+    setBusca('')
+    setTimeout(() => inputRef.current?.focus(), 50)
   }
 
   function setarNomeAvulso(texto: string) {
     onChange({ pessoaId: null, texto })
   }
 
-  function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const novo = e.target.value
-    setBusca(novo)
-    setMenuAberto(true)
-    if (value.pessoaId) {
-      onChange({ pessoaId: null, texto: null })
-    }
-  }
-
   return (
     <div ref={ref} className={styles.campo}>
       {label && <label className={styles.label}>{label}</label>}
 
-      {/* Toggle */}
+      {/* Toggle entre Pessoa cadastrada e Nome avulso */}
       <div className={styles.toggle}>
         <button
           type="button"
           className={clsx(styles.toggleBtn, modoPessoa && styles.toggleAtivo)}
           onClick={() => {
+            setModo('pessoa')
             onChange({ pessoaId: value.pessoaId, texto: null })
           }}
           disabled={disabled}
@@ -90,6 +123,7 @@ export function BeneficiarioField({
           type="button"
           className={clsx(styles.toggleBtn, !modoPessoa && styles.toggleAtivo)}
           onClick={() => {
+            setModo('avulso')
             onChange({ pessoaId: null, texto: value.texto ?? '' })
           }}
           disabled={disabled}
@@ -100,39 +134,78 @@ export function BeneficiarioField({
 
       {modoPessoa ? (
         <div className={styles.buscaWrapper}>
-          <div className={styles.buscaInput}>
-            <Search size={16} className={styles.buscaIcone} aria-hidden="true" />
-            <input
-              type="text"
-              placeholder="Buscar pessoa..."
-              value={nomeVisivel}
-              onChange={handleInputChange}
-              onFocus={() => setMenuAberto(true)}
-              className={clsx(erroPessoa && styles.erro)}
-              disabled={disabled}
-              aria-label="Buscar pessoa cadastrada"
-            />
-          </div>
+          {value.pessoaId ? (
+            /* Pessoa já selecionada: exibe chip com botão de remoção */
+            <div className={styles.chip}>
+              <div className={styles.chipConteudo}>
+                <User size={15} style={{ color: 'var(--color-primary)' }} />
+                <span className={styles.chipNome}>
+                  {nomeSelecionado || 'Pessoa cadastrada selecionada'}
+                </span>
+              </div>
+              <button
+                type="button"
+                className={styles.chipRemover}
+                onClick={removerPessoaSelecionada}
+                title="Trocar pessoa"
+                aria-label="Trocar pessoa selecionada"
+                disabled={disabled}
+              >
+                <X size={15} />
+              </button>
+            </div>
+          ) : (
+            /* Campo de busca digitável com dropdown */
+            <div className={styles.buscaInput}>
+              <Search size={16} className={styles.buscaIcone} aria-hidden="true" />
+              <input
+                ref={inputRef}
+                type="text"
+                placeholder="Digite o nome para buscar..."
+                value={busca}
+                onChange={(e) => {
+                  setBusca(e.target.value)
+                  setMenuAberto(true)
+                }}
+                onFocus={() => setMenuAberto(true)}
+                className={clsx(erroPessoa && styles.erro)}
+                disabled={disabled}
+                aria-label="Buscar pessoa cadastrada"
+              />
+            </div>
+          )}
+
           {erroPessoa && <span className={styles.erroMsg}>{erroPessoa}</span>}
 
-          {menuAberto && busca.length > 0 && pessoas?.content.length !== 0 && (
+          {/* Menu suspenso de resultados */}
+          {menuAberto && !value.pessoaId && busca.trim().length > 0 && (
             <ul className={styles.menu} role="listbox">
-              {pessoas?.content.map((p) => (
-                <li key={p.id}>
-                  <button
-                    type="button"
-                    className={styles.menuItem}
-                    onClick={() => selecionarPessoa(p)}
-                  >
-                    <span className={styles.menuNome}>{p.nome}</span>
-                    {p.email && <span className={styles.menuEmail}>{p.email}</span>}
-                  </button>
+              {pessoas.length > 0 ? (
+                pessoas.map((p) => (
+                  <li key={p.id}>
+                    <button
+                      type="button"
+                      className={styles.menuItem}
+                      onMouseDown={(e) => {
+                        e.preventDefault()
+                        selecionarPessoa(p)
+                      }}
+                    >
+                      <span className={styles.menuNome}>{p.nome}</span>
+                      {p.email && <span className={styles.menuEmail}>{p.email}</span>}
+                    </button>
+                  </li>
+                ))
+              ) : !buscando ? (
+                <li className={styles.menuVazio}>
+                  Nenhuma pessoa encontrada com "{busca}"
                 </li>
-              ))}
+              ) : null}
             </ul>
           )}
         </div>
       ) : (
+        /* Modo Nome Avulso */
         <div>
           <input
             type="text"

@@ -2,7 +2,7 @@ package com.domus.api.modules.anexo;
 
 import com.domus.api.modules.anexo.dto.AnexoUploadResponse;
 import com.domus.api.modules.igreja.Igreja;
-import com.domus.api.shared.armazenamento.ArmazenamentoR2;
+import com.domus.api.shared.armazenamento.ArmazenamentoFotos;
 import com.domus.api.shared.exception.BusinessException;
 import com.domus.api.shared.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +27,7 @@ public class AnexoService {
     private static final long LIMITE_BYTES = 30 * 1024 * 1024; // 30 MB
 
     private final AnexoRepository repository;
-    private final ArmazenamentoR2 armazenamento;
+    private final ArmazenamentoFotos armazenamento;
 
     @Transactional
     public AnexoUploadResponse upload(MultipartFile arquivo, UUID igrejaId) {

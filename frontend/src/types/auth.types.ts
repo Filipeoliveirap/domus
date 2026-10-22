@@ -39,6 +39,7 @@ export interface Sessao {
     rotulos: RotulosCustomizados | null;
     igrejaMaeId?: string | null;
     statusAssinatura?: 'TRIAL' | 'ATIVA' | 'PAUSADA' | 'CANCELADA' | null;
+    codigoVinculo?: string | null;
 }
 
 export interface ForgotPasswordRequest {

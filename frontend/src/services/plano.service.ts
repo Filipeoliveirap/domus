@@ -60,7 +60,7 @@ export async function buscarPlanosServidor(): Promise<PlanoServidor[]> {
                 limitePessoas: 200,
                 limiteCongregacoes: 2,
                 valorMensal: 129,
-                featuresHabilitadas: ['FEED_SOCIAL', 'CONTAS_A_PAGAR', 'CHECKOUT_EVENTO', 'RELATORIOS_AVANCADOS', 'CAMPOS_PERSONALIZADOS'],
+                featuresHabilitadas: ['FEED_SOCIAL', 'CONTAS_A_PAGAR', 'CHECKOUT_EVENTO', 'RELATORIOS_AVANCADOS', 'CAMPOS_PERSONALIZADOS', 'COMPARTILHAMENTO_CONGREGACOES'],
                 descricoesFeaturesHabilitadas: [
                     'Todas as funcionalidades liberadas',
                     'Até 200 pessoas ativas',
@@ -77,7 +77,7 @@ export async function buscarPlanosServidor(): Promise<PlanoServidor[]> {
                 limitePessoas: 600,
                 limiteCongregacoes: 5,
                 valorMensal: 249,
-                featuresHabilitadas: ['FEED_SOCIAL', 'CONTAS_A_PAGAR', 'CHECKOUT_EVENTO', 'RELATORIOS_AVANCADOS', 'CAMPOS_PERSONALIZADOS'],
+                featuresHabilitadas: ['FEED_SOCIAL', 'CONTAS_A_PAGAR', 'CHECKOUT_EVENTO', 'RELATORIOS_AVANCADOS', 'CAMPOS_PERSONALIZADOS', 'COMPARTILHAMENTO_CONGREGACOES'],
                 descricoesFeaturesHabilitadas: [
                     'Todas as funcionalidades liberadas',
                     'Até 600 pessoas ativas',
@@ -93,7 +93,7 @@ export async function buscarPlanosServidor(): Promise<PlanoServidor[]> {
                 limitePessoas: 99999,
                 limiteCongregacoes: 9999,
                 valorMensal: 449,
-                featuresHabilitadas: ['FEED_SOCIAL', 'CONTAS_A_PAGAR', 'CHECKOUT_EVENTO', 'RELATORIOS_AVANCADOS', 'CAMPOS_PERSONALIZADOS'],
+                featuresHabilitadas: ['FEED_SOCIAL', 'CONTAS_A_PAGAR', 'CHECKOUT_EVENTO', 'RELATORIOS_AVANCADOS', 'CAMPOS_PERSONALIZADOS', 'COMPARTILHAMENTO_CONGREGACOES'],
                 descricoesFeaturesHabilitadas: [
                     'Todas as funcionalidades liberadas',
                     'Pessoas e membros ilimitados',

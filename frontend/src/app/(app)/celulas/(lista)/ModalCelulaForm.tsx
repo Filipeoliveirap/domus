@@ -16,6 +16,7 @@ import { Select } from '@/components/common/select/Select'
 import { Button } from '@/components/common/button/Button'
 import { UploadFoto } from '@/components/common/UploadFoto/UploadFoto'
 import { notificar } from '@/components/common/Notificacao/notificar'
+import axios from 'axios'
 import type { CelulaResponse, CelulaRequest } from '@/types/celula.type'
 import styles from './ModalCelulaForm.module.css'
 
@@ -82,7 +83,12 @@ export function ModalCelulaForm({ celula, onClose }: Props) {
       invalidarCache(queryClient, 'celula')
       notificar.sucesso(celula ? `${rotulo.singular} atualizada!` : `${rotulo.singular} criada!`)
       fechar()
-    } catch {
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err) && (err.response?.data as { error?: string })?.error?.startsWith('ASSINATURA_PAUSADA_')) {
+        // Modal global de modo leitura acionado pelo interceptor
+        fechar()
+        return
+      }
       notificar.erro(`Erro ao salvar ${rotulo.singular.toLowerCase()}.`)
     } finally {
       setSalvando(false)

@@ -15,19 +15,21 @@ import org.springframework.stereotype.Component;
 public class ContaAPagarMaterializacaoJob {
 
     private final ContaAPagarService contaService;
+    private final ContaAPagarLembreteService lembreteService;
 
-    /** Executa todo dia às 01:05 da madrugada (hora do servidor). */
-    @Scheduled(cron = "${domus.contapagar.materializacao.cron:0 5 1 * * *}")
+    /** Executa todo dia às 06:15 da manhã (conforme especificação da spec). */
+    @Scheduled(cron = "${domus.contapagar.job.cron:0 15 6 * * *}")
     public void run() {
-        log.info("Job de materialização de contas recorrentes iniciando.");
+        log.info("Job de materialização e lembretes de contas a pagar iniciando.");
         long inicio = System.currentTimeMillis();
         try {
             contaService.materializarRecorrencias();
+            lembreteService.enviarLembretes(java.time.LocalDate.now());
             long duracao = System.currentTimeMillis() - inicio;
-            log.info("Job de materialização de contas recorrentes concluído em {}ms.", duracao);
+            log.info("Job de materialização e lembretes de contas a pagar concluído em {}ms.", duracao);
         } catch (Exception e) {
             long duracao = System.currentTimeMillis() - inicio;
-            log.error("Job de materialização de contas recorrentes falhou após {}ms.", duracao, e);
+            log.error("Job de contas a pagar falhou após {}ms.", duracao, e);
         }
     }
 }

@@ -13,6 +13,7 @@ export interface ResumoAssinatura {
     limiteCongregacoes: number;
     percentualCongregacoes: number;
     ehMatriz: boolean;
+    nomeMatriz?: string | null;
     cicloExpiraEm?: string | null;
     diasRestantesCiclo?: number | null;
 }
@@ -36,4 +37,8 @@ export async function cancelarAssinatura(): Promise<void> {
 
 export async function reativarAssinatura(): Promise<void> {
     await api.post('/igrejas/minha/assinatura/reativar');
+}
+
+export async function contratarPlanoAssinatura(plano: string, cardTokenId?: string): Promise<void> {
+    await api.post('/igrejas/minha/assinatura/contratar', { plano, cardTokenId });
 }

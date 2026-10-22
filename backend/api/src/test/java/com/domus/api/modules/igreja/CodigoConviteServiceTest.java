@@ -65,6 +65,7 @@ class CodigoConviteServiceTest {
         Igreja matriz = new Igreja();
         matriz.setId(matrizId);
         matriz.setPlano(PlanoAssinatura.PRO);
+        matriz.setCodigoVinculo("DOMUS-A1B2C3");
 
         CodigoConviteCongregacao convite = new CodigoConviteCongregacao();
         convite.setMatriz(matriz);
@@ -73,7 +74,7 @@ class CodigoConviteServiceTest {
         Igreja filha = new Igreja();
         filha.setId(UUID.randomUUID());
 
-        when(codigoConviteRepository.findByCodigoAndUsadoEmIsNull("DOMUS-A1B2C3")).thenReturn(Optional.of(convite));
+        when(codigoConviteRepository.findByCodigo("DOMUS-A1B2C3")).thenReturn(Optional.of(convite));
         when(igrejaRepository.buscarComLock(matrizId)).thenReturn(Optional.of(matriz));
         when(igrejaRepository.countByIgrejaMaeId(matrizId)).thenReturn(1L);
         when(codigoConviteRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
@@ -88,6 +89,7 @@ class CodigoConviteServiceTest {
     @Test
     void deveConsultarCodigoInexistenteRetornandoExpirado() {
         when(codigoConviteRepository.findByCodigo("DOMUS-INVALIDO")).thenReturn(Optional.empty());
+        when(igrejaRepository.findByCodigoVinculo("DOMUS-INVALIDO")).thenReturn(Optional.empty());
 
         var response = codigoConviteService.consultarCodigo("DOMUS-INVALIDO");
 
@@ -95,19 +97,25 @@ class CodigoConviteServiceTest {
     }
 
     @Test
-    void deveConsultarCodigoJaUtilizadoRetornandoJaUtilizado() {
+    void devePermitirReutilizarCodigoEnquantoHouverVagas() {
+        UUID matrizId = UUID.randomUUID();
         Igreja matriz = new Igreja();
+        matriz.setId(matrizId);
         matriz.setNome("Igreja Matriz");
+        matriz.setPlano(PlanoAssinatura.PRO); // limite 2
+        matriz.setCodigoVinculo("DOMUS-ATIVO1");
 
         CodigoConviteCongregacao convite = new CodigoConviteCongregacao();
         convite.setMatriz(matriz);
-        convite.setUsadoEm(java.time.LocalDateTime.now());
+        convite.setCodigo("DOMUS-ATIVO1");
+        convite.setUsadoEm(java.time.LocalDateTime.now()); // Já usado por uma congregação antes
 
-        when(codigoConviteRepository.findByCodigo("DOMUS-USADO1")).thenReturn(Optional.of(convite));
+        when(codigoConviteRepository.findByCodigo("DOMUS-ATIVO1")).thenReturn(Optional.of(convite));
+        when(igrejaRepository.countByIgrejaMaeId(matrizId)).thenReturn(1L); // 1 de 2: ainda tem vaga!
 
-        var response = codigoConviteService.consultarCodigo("DOMUS-USADO1");
+        var response = codigoConviteService.consultarCodigo("DOMUS-ATIVO1");
 
-        assertThat(response.estado()).isEqualTo("JA_UTILIZADO");
+        assertThat(response.estado()).isEqualTo("VALIDO");
         assertThat(response.matrizNome()).isEqualTo("Igreja Matriz");
     }
 
@@ -117,27 +125,32 @@ class CodigoConviteServiceTest {
         Igreja matriz = new Igreja();
         matriz.setId(matrizId);
         matriz.setNome("Matriz Lotada");
-        matriz.setPlano(PlanoAssinatura.PRO); // limite 3
+        matriz.setPlano(PlanoAssinatura.PRO); // limite 2
+        matriz.setCodigoVinculo("DOMUS-LOTADO");
+        matriz.setCongregacaoNomePlural("Redes");
 
         CodigoConviteCongregacao convite = new CodigoConviteCongregacao();
         convite.setMatriz(matriz);
+        convite.setCodigo("DOMUS-LOTADO");
 
         when(codigoConviteRepository.findByCodigo("DOMUS-LOTADO")).thenReturn(Optional.of(convite));
-        when(igrejaRepository.countByIgrejaMaeId(matrizId)).thenReturn(3L);
+        when(igrejaRepository.countByIgrejaMaeId(matrizId)).thenReturn(2L);
 
         var response = codigoConviteService.consultarCodigo("DOMUS-LOTADO");
 
         assertThat(response.estado()).isEqualTo("MATRIZ_LIMITE_EXCEDIDO");
         assertThat(response.matrizNome()).isEqualTo("Matriz Lotada");
+        assertThat(response.rotuloCongregacaoPlural()).isEqualTo("Redes");
     }
 
     @Test
     void deveRecusarConsumirCodigoJaUtilizadoOuInexistente() {
-        when(codigoConviteRepository.findByCodigoAndUsadoEmIsNull("DOMUS-INVALIDO")).thenReturn(Optional.empty());
+        when(codigoConviteRepository.findByCodigo("DOMUS-INVALIDO")).thenReturn(Optional.empty());
+        when(igrejaRepository.findByCodigoVinculo("DOMUS-INVALIDO")).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> codigoConviteService.validarEConsumirCodigo("DOMUS-INVALIDO", new Igreja()))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("inválido ou já utilizado");
+                .hasMessageContaining("inválido ou expirado");
     }
 
     @Test
@@ -145,14 +158,16 @@ class CodigoConviteServiceTest {
         UUID matrizId = UUID.randomUUID();
         Igreja matriz = new Igreja();
         matriz.setId(matrizId);
-        matriz.setPlano(PlanoAssinatura.PRO); // limite 3
+        matriz.setPlano(PlanoAssinatura.PRO); // limite 2
+        matriz.setCodigoVinculo("DOMUS-LOTADO");
 
         CodigoConviteCongregacao convite = new CodigoConviteCongregacao();
         convite.setMatriz(matriz);
+        convite.setCodigo("DOMUS-LOTADO");
 
-        when(codigoConviteRepository.findByCodigoAndUsadoEmIsNull("DOMUS-LOTADO")).thenReturn(Optional.of(convite));
+        when(codigoConviteRepository.findByCodigo("DOMUS-LOTADO")).thenReturn(Optional.of(convite));
         when(igrejaRepository.buscarComLock(matrizId)).thenReturn(Optional.of(matriz));
-        when(igrejaRepository.countByIgrejaMaeId(matrizId)).thenReturn(3L);
+        when(igrejaRepository.countByIgrejaMaeId(matrizId)).thenReturn(2L);
 
         assertThatThrownBy(() -> codigoConviteService.validarEConsumirCodigo("DOMUS-LOTADO", new Igreja()))
                 .isInstanceOf(PlanoLimiteExcedidoException.class)

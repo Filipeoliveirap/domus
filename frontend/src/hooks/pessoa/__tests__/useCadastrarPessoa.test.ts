@@ -32,7 +32,7 @@ describe('useCadastrarPessoa', () => {
     }
 
     vi.mocked(axios.isAxiosError).mockReturnValue(true)
-    vi.mocked(pessoasService.cadastrar).mockRejectedValueOnce(errorResponse)
+    vi.mocked(pessoasService.criar).mockRejectedValueOnce(errorResponse)
 
     const { result } = renderHook(() => useCadastrarPessoa())
 
@@ -52,6 +52,6 @@ describe('useCadastrarPessoa', () => {
       })
     })
 
-    expect(result.current.erroGeral).toBe('Sua família de igrejas atingiu o limite de 60 pessoas do plano Básico.')
+    expect(result.current.modalLimiteAberto).toBe(true)
   })
 })

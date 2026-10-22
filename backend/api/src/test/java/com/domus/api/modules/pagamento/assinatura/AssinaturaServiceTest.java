@@ -7,6 +7,8 @@ import com.domus.api.modules.igreja.StatusAssinatura;
 import com.domus.api.modules.igreja.exception.PlanoLimiteExcedidoException;
 import com.domus.api.modules.pagamento.assinatura.dto.ResumoAssinaturaResponse;
 import com.domus.api.modules.pessoa.PessoaRepository;
+import com.domus.api.modules.usuario.UsuarioRepository;
+import com.domus.api.shared.exception.BusinessException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -35,7 +37,13 @@ class AssinaturaServiceTest {
     private PessoaRepository pessoaRepository;
 
     @Mock
+    private UsuarioRepository usuarioRepository;
+
+    @Mock
     private MercadoPagoSubscriptionService mpSubscriptionService;
+
+    @Mock
+    private com.domus.api.modules.usuario.PrincipalCacheService principalCacheService;
 
     @InjectMocks
     private AssinaturaService assinaturaService;
@@ -128,5 +136,82 @@ class AssinaturaServiceTest {
         verify(mpSubscriptionService).cancelarAssinatura("preapp_123");
         verify(igrejaRepository).save(igreja);
         assertThat(igreja.getStatusAssinatura()).isEqualTo(StatusAssinatura.CANCELADA);
+    }
+
+    @Test
+    @DisplayName("obterResumo para igreja filial deve herdar plano da matriz e trazer nome da matriz")
+    void obterResumoParaFilialHerdaPlanoDaMatriz() {
+        Igreja matriz = Igreja.builder()
+                .id(UUID.randomUUID())
+                .nome("Igreja Sede")
+                .plano(PlanoAssinatura.PRO_PLUS)
+                .statusAssinatura(StatusAssinatura.ATIVA)
+                .build();
+        igreja.setIgrejaMae(matriz);
+
+        when(igrejaRepository.findById(igrejaId)).thenReturn(Optional.of(igreja));
+        when(pessoaRepository.countByIgrejaIdAndDeletedAtIsNull(igrejaId)).thenReturn(40L);
+        when(igrejaRepository.countByIgrejaMaeId(matriz.getId())).thenReturn(3L);
+
+        ResumoAssinaturaResponse resumo = assinaturaService.obterResumo(igrejaId);
+
+        assertThat(resumo.ehMatriz()).isFalse();
+        assertThat(resumo.nomeMatriz()).isEqualTo("Igreja Sede");
+        assertThat(resumo.plano()).isEqualTo(PlanoAssinatura.PRO_PLUS);
+        assertThat(resumo.limitePessoas()).isEqualTo(PlanoAssinatura.PRO_PLUS.getLimitePessoas());
+        assertThat(resumo.totalCongregacoes()).isEqualTo(3L);
+        assertThat(resumo.limiteCongregacoes()).isEqualTo(PlanoAssinatura.PRO_PLUS.getLimiteCongregacoes());
+    }
+
+    @Test
+    @DisplayName("alterarPlano deve ser bloqueado quando igreja for filial")
+    void alterarPlanoBloqueadoParaFilial() {
+        Igreja matriz = Igreja.builder().id(UUID.randomUUID()).nome("Sede").build();
+        igreja.setIgrejaMae(matriz);
+        when(igrejaRepository.findById(igrejaId)).thenReturn(Optional.of(igreja));
+
+        assertThatThrownBy(() -> assinaturaService.alterarPlano(igrejaId, PlanoAssinatura.ENTERPRISE))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("gestão da assinatura é de responsabilidade da matriz");
+    }
+
+    @Test
+    @DisplayName("cancelarAssinatura deve ser bloqueado quando igreja for filial")
+    void cancelarAssinaturaBloqueadoParaFilial() {
+        Igreja matriz = Igreja.builder().id(UUID.randomUUID()).nome("Sede").build();
+        igreja.setIgrejaMae(matriz);
+        when(igrejaRepository.findById(igrejaId)).thenReturn(Optional.of(igreja));
+
+        assertThatThrownBy(() -> assinaturaService.cancelarAssinatura(igrejaId))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("gestão da assinatura é de responsabilidade da matriz");
+    }
+
+    @Test
+    @DisplayName("contratarPlano ativa assinatura imediatamente e remove motivo de suspensao")
+    void contratarPlanoAtivaAssinatura() {
+        igreja.setStatusAssinatura(StatusAssinatura.PAUSADA);
+        igreja.setMotivoSuspensao("DESVINCULADA_MATRIZ");
+        when(igrejaRepository.findById(igrejaId)).thenReturn(Optional.of(igreja));
+        when(pessoaRepository.countByIgrejaIdAndDeletedAtIsNull(igrejaId)).thenReturn(20L);
+        when(igrejaRepository.countByIgrejaMaeId(igrejaId)).thenReturn(0L);
+
+        assinaturaService.contratarPlano(igrejaId, PlanoAssinatura.PRO, null);
+
+        assertThat(igreja.getPlano()).isEqualTo(PlanoAssinatura.PRO);
+        assertThat(igreja.getStatusAssinatura()).isEqualTo(StatusAssinatura.ATIVA);
+        assertThat(igreja.getMotivoSuspensao()).isNull();
+        verify(igrejaRepository).save(igreja);
+    }
+
+    @Test
+    @DisplayName("contratarPlano deve bloquear se total de pessoas exceder o limite do plano")
+    void contratarPlanoBloqueiaExcessoDePessoas() {
+        when(igrejaRepository.findById(igrejaId)).thenReturn(Optional.of(igreja));
+        when(pessoaRepository.countByIgrejaIdAndDeletedAtIsNull(igrejaId)).thenReturn(100L); // basico permite 50
+
+        assertThatThrownBy(() -> assinaturaService.contratarPlano(igrejaId, PlanoAssinatura.BASICO, null))
+                .isInstanceOf(PlanoLimiteExcedidoException.class)
+                .hasMessageContaining("a igreja possui 100 pessoas ativas (limite do plano: 50)");
     }
 }

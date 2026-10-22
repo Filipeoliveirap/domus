@@ -60,13 +60,18 @@ export function ContasAPagarFiltros({
       </div>
 
       <div className={styles.filtroCampo}>
-        <label className={styles.filtroLabel}>COMPETÊNCIA</label>
+        <label
+          className={styles.filtroLabel}
+          title="Mês em que o fato/despesa ocorreu nos relatórios contábeis"
+        >
+          MÊS REF. (COMPETÊNCIA)
+        </label>
         <input
           type="month"
-          className={styles.mesInput}
+          className={`${styles.input} ${styles.mesInput}`}
           value={competencia ?? ''}
           onChange={(e) => onCompetenciaChange?.(e.target.value)}
-          aria-label="Filtrar por competência"
+          aria-label="Filtrar por mês de referência (competência)"
         />
       </div>
 

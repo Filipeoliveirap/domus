@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { Paperclip, X, Loader2, FileText } from 'lucide-react'
+import { Paperclip, X, Loader2, FileText, ExternalLink } from 'lucide-react'
 import { clsx } from 'clsx'
 import { notificar } from '@/components/common/Notificacao/notificar'
 import { useUploadAnexo } from '@/hooks/financeiro/contas-a-pagar/useContasAPagar'
@@ -84,12 +84,27 @@ export function UploadAnexo({
     onAnexoChange?.(null)
   }
 
+  const idAnexo = valor || anexo?.id
+
   if (valor || anexo) {
     return (
       <div className={styles.quadroAnexo}>
         <FileText size={20} className={styles.iconeAnexo} aria-hidden="true" />
         <div className={styles.infoAnexo}>
-          <span className={styles.nomeAnexo}>{anexo?.nomeOriginal ?? 'Anexo'}</span>
+          {idAnexo ? (
+            <a
+              href={`/api/anexos/${idAnexo}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.linkAnexo}
+              title="Abrir anexo em nova aba para visualizar"
+            >
+              <span className={styles.nomeAnexo}>{anexo?.nomeOriginal ?? 'Visualizar anexo'}</span>
+              <ExternalLink size={12} className={styles.iconeLink} aria-hidden="true" />
+            </a>
+          ) : (
+            <span className={styles.nomeAnexo}>{anexo?.nomeOriginal ?? 'Anexo'}</span>
+          )}
           {anexo?.bytes && (
             <span className={styles.tamanhoAnexo}>
               {(anexo.bytes / 1024).toFixed(1)} KB

@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,10 +27,28 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import org.springframework.data.redis.core.SetOperations;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.ValueOperations;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
 class CadastroCongregacaoControllerTest implements PostgresTestContainerSupport {
+
+    @MockBean StringRedisTemplate redisTemplate;
+
+    @MockBean com.domus.api.modules.pessoa.busca.PessoaSearchRepository pessoaSearchRepository;
+    @MockBean com.domus.api.modules.evento.busca.EventoSearchRepository eventoSearchRepository;
+    @MockBean com.domus.api.modules.usuario.busca.UsuarioSearchRepository usuarioSearchRepository;
+    @MockBean com.domus.api.modules.financeiro.movimentacao.busca.MovimentacaoSearchRepository movimentacaoSearchRepository;
+    @MockBean com.domus.api.modules.financeiro.categoria.busca.CategoriaSearchRepository categoriaSearchRepository;
+    @MockBean com.domus.api.modules.celula.busca.CelulaSearchRepository celulaSearchRepository;
+    @MockBean com.domus.api.modules.ministerio.busca.MinisterioSearchRepository ministerioSearchRepository;
+    @MockBean com.domus.api.modules.visitante.busca.VisitanteSearchRepository visitanteSearchRepository;
 
     @Autowired MockMvc mockMvc;
     @Autowired TokenService tokenService;
@@ -47,6 +66,12 @@ class CadastroCongregacaoControllerTest implements PostgresTestContainerSupport 
 
     @BeforeEach
     void setup() {
+        ValueOperations<String, String> valueOps = mock(ValueOperations.class);
+        SetOperations<String, String> setOps = mock(SetOperations.class);
+        when(redisTemplate.opsForValue()).thenReturn(valueOps);
+        when(redisTemplate.opsForSet()).thenReturn(setOps);
+        when(valueOps.increment(anyString())).thenReturn(1L);
+
         auth = new AutenticacaoTestSupport(tokenService);
         matriz = igrejaRepository.save(Igreja.builder()
                 .nome("Igreja Matriz " + UUID.randomUUID())
@@ -74,6 +99,7 @@ class CadastroCongregacaoControllerTest implements PostgresTestContainerSupport 
         mockMvc.perform(post("/igrejas/registrar-congregacao")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
+                .andDo(org.springframework.test.web.servlet.result.MockMvcResultHandlers.print())
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.igrejaNome").value("Igreja Filha Centenário"))
                 .andExpect(jsonPath("$.nome").value("Líder Marcos"));

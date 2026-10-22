@@ -19,6 +19,7 @@ import styles from './ContasAPagarItem.module.css'
 interface Props {
   conta: ContaResponse
   destaqueId?: string | null
+  onVerDetalhe?: (conta: ContaResponse) => void
   onEditar: (conta: ContaResponse) => void
   onExcluir: (conta: ContaResponse) => void
   onPagar: (conta: ContaResponse) => void
@@ -36,6 +37,7 @@ const STATUS_CONFIG: Record<StatusConta, { rotulo: string; cor: string; Icone: R
 export function ContasAPagarItem({
   conta,
   destaqueId,
+  onVerDetalhe,
   onEditar,
   onExcluir,
   onPagar,
@@ -55,7 +57,10 @@ export function ContasAPagarItem({
       id={`conta-${conta.id}`}
     >
       {/* Desktop: linha única */}
-      <div className={styles.linha} onClick={() => onToggle(conta.id)}>
+      <div
+        className={styles.linha}
+        onClick={() => (onVerDetalhe ? onVerDetalhe(conta) : onToggle(conta.id))}
+      >
         {/* Checkbox de seleção visual (futuro multi-select) */}
         <div className={styles.statusBadge} aria-label={`Status: ${config.rotulo}`}>
           <StatusIcon size={14} />
@@ -155,7 +160,10 @@ export function ContasAPagarItem({
 
       {/* Mobile: card expandido */}
       <div className={styles.cardMobile}>
-        <div className={styles.cardHeader} onClick={() => onToggle(conta.id)}>
+        <div
+          className={styles.cardHeader}
+          onClick={() => (onVerDetalhe ? onVerDetalhe(conta) : onToggle(conta.id))}
+        >
           <div className={styles.cardTop}>
             <span className={`${styles.statusPill} ${styles[config.cor]}`}>
               {config.rotulo}
@@ -163,9 +171,14 @@ export function ContasAPagarItem({
             {conta.recorrencia && (
               <RefreshCw size={12} className={styles.iconeRecorrencia} aria-label="Recorrente" />
             )}
+            {conta.anexoId && (
+              <Paperclip size={12} className={styles.iconeAnexo} aria-label="Tem anexo" />
+            )}
           </div>
-          <span className={styles.cardDesc}>{conta.descricao || '—'}</span>
-          <span className={styles.cardValor}>{formatarMoeda(conta.valor)}</span>
+          <div className={styles.cardMainRow}>
+            <span className={styles.cardDesc}>{conta.descricao || '—'}</span>
+            <span className={styles.cardValor}>{formatarMoeda(conta.valor)}</span>
+          </div>
         </div>
 
         <Colapsavel aberto={expandedId === conta.id}>
@@ -219,6 +232,19 @@ export function ContasAPagarItem({
                 ))}
               </div>
             )}
+
+            {onVerDetalhe && (
+              <button
+                type="button"
+                className={styles.btnVerDetalheMobile}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onVerDetalhe(conta)
+                }}
+              >
+                Ver todos os detalhes
+              </button>
+            )}
           </div>
         </Colapsavel>
 
@@ -227,8 +253,18 @@ export function ContasAPagarItem({
             <button
               className={`${styles.btnCard} ${styles.btnPagar}`}
               onClick={() => onPagar(conta)}
+              aria-label="Registrar pagamento"
             >
               <Banknote size={14} /> Pagamento
+            </button>
+          )}
+          {conta.status === 'PARCIAL' && (
+            <button
+              className={`${styles.btnCard} ${styles.btnBaixar}`}
+              onClick={() => onBaixarRestante(conta)}
+              aria-label="Baixar restante"
+            >
+              <CheckCircle size={14} /> Baixar restante
             </button>
           )}
           <button

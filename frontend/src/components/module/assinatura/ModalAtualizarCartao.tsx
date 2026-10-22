@@ -62,15 +62,21 @@ export function ModalAtualizarCartao({ aoFechar, aoSucesso }: ModalAtualizarCart
             if (publicKey && publicKey.trim() !== '') {
                 const [mes, anoCurto] = validade.split('/')
                 const anoCompleto = anoCurto.length === 2 ? `20${anoCurto}` : anoCurto
+                const mesNum = parseInt(mes.trim(), 10)
+                const anoNum = parseInt(anoCompleto.trim(), 10)
 
                 const resp = await fetch(`https://api.mercadopago.com/v1/card_tokens?public_key=${encodeURIComponent(publicKey.trim())}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
+                        card_number: digitos,
                         cardNumber: digitos,
                         cardholder: { name: nomeTitular.trim().toUpperCase() },
-                        cardExpirationMonth: mes.trim(),
-                        cardExpirationYear: anoCompleto.trim(),
+                        expiration_month: mesNum,
+                        cardExpirationMonth: mesNum,
+                        expiration_year: anoNum,
+                        cardExpirationYear: anoNum,
+                        security_code: cvv.trim(),
                         securityCode: cvv.trim(),
                     }),
                 })

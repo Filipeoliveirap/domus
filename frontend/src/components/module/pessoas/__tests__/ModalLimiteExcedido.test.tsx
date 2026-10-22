@@ -23,7 +23,9 @@ describe('ModalLimiteExcedido', () => {
   })
 
   it('renderiza nomenclatura dinâmica para "Congregação" com concordância "Suas congregações"', () => {
-    vi.mocked(useAuthStore).mockReturnValue(null) // Igreja Mãe
+    vi.mocked(useAuthStore).mockImplementation((selector: any) =>
+      selector({ igrejaMaeId: null, role: 'ADMIN_IGREJA' })
+    )
 
     render(<ModalLimiteExcedido aberto={true} onFechar={vi.fn()} limite={60} />)
 
@@ -32,7 +34,9 @@ describe('ModalLimiteExcedido', () => {
   })
 
   it('renderiza nomenclatura dinâmica para "Rede" com concordância "Sua rede de igrejas"', () => {
-    vi.mocked(useAuthStore).mockReturnValue(null)
+    vi.mocked(useAuthStore).mockImplementation((selector: any) =>
+      selector({ igrejaMaeId: null, role: 'ADMIN_IGREJA' })
+    )
     vi.mocked(useRotulos).mockReturnValue({
       congregacao: { singular: 'Rede', plural: 'Redes', genero: 'FEMININO' },
     } as any)
@@ -43,7 +47,9 @@ describe('ModalLimiteExcedido', () => {
   })
 
   it('bloqueia botão de upgrade e exibe aviso restrito quando a igreja é Filha (igrejaMaeId != null)', () => {
-    vi.mocked(useAuthStore).mockReturnValue('mae-123') // Igreja Filha vinculada à mãe-123
+    vi.mocked(useAuthStore).mockImplementation((selector: any) =>
+      selector({ igrejaMaeId: 'mae-123', role: 'ADMIN_IGREJA' })
+    )
 
     render(<ModalLimiteExcedido aberto={true} onFechar={vi.fn()} limite={60} />)
 

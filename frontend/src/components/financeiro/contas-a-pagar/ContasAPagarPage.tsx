@@ -7,11 +7,20 @@ import { Button } from '@/components/common/button/Button'
 import { ModalContaForm } from './ModalContaForm'
 import { ModalPagamento } from './ModalPagamento'
 import { ModalEscopo } from './ModalEscopo'
+import { ModalDetalheConta } from './ModalDetalheConta'
 import { ContasAPagarResumo } from './ContasAPagarResumo'
 import { ContasAPagarFiltros } from './ContasAPagarFiltros'
 import { ContasAPagarTabela } from './ContasAPagarTabela'
 import { ModalConfirmacao } from '@/components/common/ModalConfirmacao/ModalConfirmacao'
-import { useContasAPagar, useRegistrarPagamento, useCriarConta, useEditarConta, useExcluirConta, useResumo } from '@/hooks/financeiro/contas-a-pagar/useContasAPagar'
+import {
+  useContasAPagar,
+  useRegistrarPagamento,
+  useDarBaixaRestante,
+  useCriarConta,
+  useEditarConta,
+  useExcluirConta,
+  useResumo,
+} from '@/hooks/financeiro/contas-a-pagar/useContasAPagar'
 import { notificar } from '@/components/common/Notificacao/notificar'
 import type {
   ContaResponse,
@@ -36,6 +45,7 @@ export function ContasAPagarPage() {
   const [modalPagAberto, setModalPagAberto] = useState(false)
   const [modalEscopoAberto, setModalEscopoAberto] = useState(false)
   const [confirmarAberto, setConfirmarAberto] = useState(false)
+  const [contaDetalhe, setContaDetalhe] = useState<ContaResponse | null>(null)
 
   // Dados dos modais
   const [contaSelecionada, setContaSelecionada] = useState<ContaResponse | null>(null)
@@ -63,6 +73,7 @@ export function ContasAPagarPage() {
   const editarConta = useEditarConta()
   const excluirConta = useExcluirConta()
   const registrarPagamento = useRegistrarPagamento()
+  const darBaixaRestante = useDarBaixaRestante()
 
   // Helpers
   function abrirEditar(conta: ContaResponse) {
@@ -85,9 +96,13 @@ export function ContasAPagarPage() {
     setModalPagAberto(true)
   }
 
-  function abrirBaixarRestante(conta: ContaResponse) {
-    setContaSelecionada(conta)
-    setModalPagAberto(true)
+  async function abrirBaixarRestante(conta: ContaResponse) {
+    try {
+      await darBaixaRestante.mutateAsync(conta.id)
+      notificar.sucesso('Baixa registrada')
+    } catch {
+      notificar.erro('Erro ao baixar restante')
+    }
   }
 
   async function aoCriarConta(req: ContaRequest) {
@@ -178,6 +193,7 @@ export function ContasAPagarPage() {
         data={contas}
         carregando={carregandoContas}
         destaqueId={destaqueId}
+        onVerDetalhe={setContaDetalhe}
         onEditar={abrirEditar}
         onExcluir={abrirExcluir}
         onPagar={abrirPagar}
@@ -185,40 +201,68 @@ export function ContasAPagarPage() {
         onPageChange={setPage}
       />
 
-      {/* Modal: formulário de conta */}
-      <ModalContaForm
-        aberto={modalFormAberto}
-        conta={contaSelecionada}
-        onClose={() => { setModalFormAberto(false); setContaSelecionada(null) }}
-        onSubmit={contaSelecionada ? aoEditarConta : aoCriarConta}
-      />
+      {/* Modal / Drawer: detalhes completos da conta */}
+      {contaDetalhe && (
+        <ModalDetalheConta
+          contaId={contaDetalhe.id}
+          contaInicial={contaDetalhe}
+          onClose={() => setContaDetalhe(null)}
+          onEditar={(c) => {
+            setContaDetalhe(null)
+            abrirEditar(c)
+          }}
+          onPagar={(c) => {
+            setContaDetalhe(null)
+            abrirPagar(c)
+          }}
+          onBaixarRestante={(c) => {
+            setContaDetalhe(null)
+            abrirBaixarRestante(c)
+          }}
+          onExcluir={(c) => {
+            setContaDetalhe(null)
+            abrirExcluir(c)
+          }}
+        />
+      )}
+
+      {/* Modal: formulário de conta (renderizado condicionalmente para evitar congelamento de tela) */}
+      {modalFormAberto && (
+        <ModalContaForm
+          conta={contaSelecionada}
+          onClose={() => { setModalFormAberto(false); setContaSelecionada(null) }}
+          onSubmit={contaSelecionada ? aoEditarConta : aoCriarConta}
+        />
+      )}
 
       {/* Modal: pagamento */}
-      <ModalPagamento
-        aberto={modalPagAberto}
-        conta={contaSelecionada}
-        onClose={() => { setModalPagAberto(false); setContaSelecionada(null) }}
-        onSubmit={aoRegistrarPagamento}
-      />
+      {modalPagAberto && contaSelecionada && (
+        <ModalPagamento
+          conta={contaSelecionada}
+          onClose={() => { setModalPagAberto(false); setContaSelecionada(null) }}
+          onSubmit={aoRegistrarPagamento}
+        />
+      )}
 
       {/* Modal: escopo (série) */}
-      <ModalEscopo
-        aberto={modalEscopoAberto}
-        titulo={acaoEscopo === 'excluir' ? 'Excluir conta recorrente?' : 'Editar conta recorrente?'}
-        acao={acaoEscopo}
-        onClose={() => { setModalEscopoAberto(false); setContaSelecionada(null) }}
-        onConfirmar={(escopo) => {
-          setEscopoSelecionado(escopo)
-          if (acaoEscopo === 'excluir') {
-            aoExcluirConta()
-          } else {
-            setModalEscopoAberto(false)
-            setModalFormAberto(true)
-          }
-        }}
-        carregando={excluirConta.isPending || editarConta.isPending}
-        temPagamentos={!!contaSelecionada?.pagamentos?.length}
-      />
+      {modalEscopoAberto && (
+        <ModalEscopo
+          titulo={acaoEscopo === 'excluir' ? 'Excluir conta recorrente?' : 'Editar conta recorrente?'}
+          acao={acaoEscopo}
+          onClose={() => { setModalEscopoAberto(false); setContaSelecionada(null) }}
+          onConfirmar={(escopo) => {
+            setEscopoSelecionado(escopo)
+            if (acaoEscopo === 'excluir') {
+              aoExcluirConta()
+            } else {
+              setModalEscopoAberto(false)
+              setModalFormAberto(true)
+            }
+          }}
+          carregando={excluirConta.isPending || editarConta.isPending}
+          temPagamentos={!!contaSelecionada?.pagamentos?.length}
+        />
+      )}
 
       {/* Confirmar exclusão */}
       {confirmarAberto && (

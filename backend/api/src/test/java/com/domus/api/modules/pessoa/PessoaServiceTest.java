@@ -44,6 +44,7 @@ class PessoaServiceTest {
     com.domus.api.modules.ministerio.MinisterioMembroRepository ministerioMembroRepository;
     com.domus.api.modules.financeiro.movimentacao.MovimentacaoContribuinteRepository movimentacaoContribuinteRepository;
     com.domus.api.modules.visitante.VisitanteRepository visitanteRepository;
+    com.domus.api.modules.contapagar.ContaAPagarRepository contaAPagarRepository;
     PessoaService service;
 
     UUID igrejaId = UUID.randomUUID();
@@ -65,12 +66,14 @@ class PessoaServiceTest {
         ministerioMembroRepository = mock(com.domus.api.modules.ministerio.MinisterioMembroRepository.class);
         movimentacaoContribuinteRepository = mock(com.domus.api.modules.financeiro.movimentacao.MovimentacaoContribuinteRepository.class);
         visitanteRepository = mock(com.domus.api.modules.visitante.VisitanteRepository.class);
+        contaAPagarRepository = mock(com.domus.api.modules.contapagar.ContaAPagarRepository.class);
         service = new PessoaService(pessoaRepository, igrejaRepository, usuarioService,
                 inscricaoService, cacheEvictor, outboxRegistrador, reindexacaoMovimentacaoService,
                 fotoService, eventoRepository,
                 mock(com.domus.api.modules.evento.EventoResponsavelRepository.class),
                 inscricaoRepository, celulaMembroRepository,
-                ministerioMembroRepository, movimentacaoContribuinteRepository, visitanteRepository);
+                ministerioMembroRepository, movimentacaoContribuinteRepository, visitanteRepository,
+                contaAPagarRepository);
 
         Igreja igreja = new Igreja();
         igreja.setId(igrejaId);
@@ -315,5 +318,21 @@ class PessoaServiceTest {
                 .hasFieldOrPropertyWithValue("codigo", "EMAIL_DUPLICADO");
 
         verify(pessoaRepository, never()).save(any());
+    }
+
+    @Test
+    void deveDesvincularBeneficiarioContaAPagarAoExcluirDefinitivo() {
+        Pessoa pessoa = Pessoa.builder()
+                .id(pessoaId)
+                .nome("Membro Fornecedor")
+                .igreja(new Igreja() {{ setId(igrejaId); }})
+                .build();
+        when(pessoaRepository.findByIdAndIgrejaIdIncluindoArquivadas(pessoaId, igrejaId))
+                .thenReturn(Optional.of(pessoa));
+
+        service.excluirDefinitivo(pessoaId, igrejaId);
+
+        verify(contaAPagarRepository).desvincularBeneficiario(pessoaId);
+        verify(pessoaRepository).hardDeleteById(pessoaId);
     }
 }

@@ -46,6 +46,11 @@ Aja sempre como um **mentor/professor sênior**:
    - Resolução mobile (320px–430px) é mandatória em toda tela, modal ou componente.
    - Animações suaves obrigatórias: usar `<Colapsavel>` para seções com toggle, `<Transicao>` para entradas, e `useFecharAnimado` com `@keyframes` para saída de modais.
    - Rótulos sempre com exemplos concretos (`placeholder`). Prévias de tela são **100% interativas** (nunca campos estáticos `disabled`).
+7. **Validação Zod & Serialização BigDecimal**:
+   - Jackson serializa `BigDecimal` como número JSON. Schemas Zod devem usar `z.preprocess` para aceitar `number` e `string` de forma resiliente, e formulários usam helpers defensivos na carga e no reset.
+8. **Dropdowns, Stacking Context & Anexos**:
+   - `SelectMenu` abre para baixo (`direcao = 'baixo'`) flutuando para fora do card sem corte (`overflow: visible` no card e `<Colapsavel>`), com stacking context explícito (`.form { z-index: 10 }` vs `.footer { z-index: 1 }`) e scroll suave em listas longas.
+   - Anexos e comprovantes utilizam `Content-Disposition: inline` por padrão no Spring Boot para preview nativo imediato na aba do navegador.
 
 ---
 

@@ -1,22 +1,48 @@
-name: Ensaio de backup do Postgres na VPS
+name: Backup do Postgres na VPS
 
 on:
+  schedule:
+    - cron: '0 6 * * *'
   workflow_dispatch:
+    inputs:
+      producao:
+        description: Usar o prefixo de produção quando a VPS estiver ativa
+        type: boolean
+        default: false
 
 permissions: {}
 
-concurrency:
-  group: backup-postgres-vps-ensaio
-  cancel-in-progress: false
-
 jobs:
   backup:
+    if: github.event_name == 'workflow_dispatch' || vars.DOMUS_BACKUP_SOURCE == 'vps'
+    concurrency:
+      group: backup-postgres
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
     steps:
+      - name: Sentry — avisar que começou
+        if: github.event_name == 'schedule' || inputs.producao
+        env:
+          CRON_URL: ${{ secrets.SENTRY_CRONS_URL }}
+        run: curl -sS -m 10 -o /dev/null -X POST "$CRON_URL?status=in_progress" || true
+
       - name: Instalar age
         run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+
+      - name: Selecionar o prefixo do backup
+        env:
+          BACKUP_SOURCE: ${{ vars.DOMUS_BACKUP_SOURCE }}
+          PRODUCTION_REQUESTED: ${{ github.event_name == 'schedule' || inputs.producao }}
+        run: |
+          set -euo pipefail
+          prefix=ensaio-vps
+          if [[ "$PRODUCTION_REQUESTED" == true ]]; then
+            test "$BACKUP_SOURCE" = vps
+            prefix=postgres-vps
+          fi
+          printf 'BACKUP_PREFIX=%s\n' "$prefix" >> "$GITHUB_ENV"
 
       - name: Receber dump pelo SSH
         env:
@@ -75,7 +101,7 @@ jobs:
           set -Eeuo pipefail
           umask 077
           cd "$RUNNER_TEMP/domus-backup-vps"
-          object="ensaio-vps/domus-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.dump.age"
+          object="$BACKUP_PREFIX/domus-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.dump.age"
           age -r "$AGE_PUBLIC_KEY" -o domus.dump.age domus.dump
           aws s3 cp domus.dump.age "s3://$R2_BUCKET/$object" --endpoint-url "$R2_ENDPOINT" --only-show-errors
           remote_size=$(aws s3api head-object --bucket "$R2_BUCKET" --key "$object" \
@@ -86,3 +112,10 @@ jobs:
       - name: Remover cópias temporárias
         if: always()
         run: rm -rf -- "$RUNNER_TEMP/domus-backup-vps"
+
+      - name: Sentry — informar resultado
+        if: always() && (github.event_name == 'schedule' || inputs.producao)
+        env:
+          CRON_URL: ${{ secrets.SENTRY_CRONS_URL }}
+          BACKUP_STATUS: ${{ job.status == 'success' && 'ok' || 'error' }}
+        run: curl -sS -m 10 -o /dev/null -X POST "$CRON_URL?status=$BACKUP_STATUS" || true

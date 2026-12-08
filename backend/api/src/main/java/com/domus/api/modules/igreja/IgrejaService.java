@@ -203,6 +203,16 @@ public class IgrejaService {
         return IgrejaDetalheDTO.from(igreja, nomeDoAutor(igreja.getAtualizadoPor()));
     }
 
+    @Transactional
+    public void atualizarConsultaFinanceira(UUID igrejaId, UUID usuarioId, boolean habilitada) {
+        Igreja igreja = igrejaRepository.findById(igrejaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Igreja não encontrada."));
+        igreja.setConsultaFinanceiraParaTodos(habilitada);
+        igreja.setAtualizadoPor(usuarioRepository.getReferenceById(usuarioId));
+        igrejaRepository.save(igreja);
+        cacheManager.getCache("igreja").evictIfPresent(igrejaId);
+    }
+
     /** Atualiza os dados da própria igreja. O igrejaId vem do JWT — nenhum corpo o informa. */
     @Transactional
     public IgrejaDetalheDTO atualizar(UUID igrejaId, UUID usuarioId, AtualizarIgrejaRequest data) {

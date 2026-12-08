@@ -206,6 +206,26 @@
   margin-bottom: 16px;
 }
 
+.consultaFinanceiraAjuda {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  margin: 0 0 12px;
+}
+
+.consultaFinanceiraOpcao {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  width: fit-content;
+  cursor: pointer;
+}
+
+.consultaFinanceiraOpcao input {
+  flex: 0 0 auto;
+  accent-color: var(--color-primary);
+}
+
 /* ---- Ações ---- */
 
 .acoes {

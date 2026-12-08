@@ -9,25 +9,15 @@ import { MovimentacaoForm } from '@/components/module/movimentacoes/Movimentacao
 import styles from '../cadastrar/cadastrar.module.css'
 import { AcessoRestrito } from '@/components/common/AcessoRestrito/AcessoRestrito'
 import { useAuthStore } from '@/store/authStore'
-import { podeVerFinanceiro } from '@/lib/permissoes'
+import { podeGerenciarFinanceiro } from '@/lib/permissoes'
 import { SkeletonMovimentacaoForm } from './SkeletonMovimentacaoForm'
 import { EstadoErro } from '@/components/common/EstadoErro/EstadoErro'
 
 export default function EditarMovimentacaoPage() {
-  const params = useParams()
-  const router = useRouter()
-  const id = params.id as string
   const hidratado = useAuthStore((s) => s.hidratado)
   const role = useAuthStore((s) => s.role)
   const capacidadesExtras = useAuthStore(s => s.capacidadesExtras)
-  const autorizado = podeVerFinanceiro(role, capacidadesExtras)
-
-  const { data: movimentacao, isPending, isError, refetch } = useMovimentacao(id)
-  const form = useMovimentacaoForm({
-    movimentacaoId: id,
-    movimentacaoInicial: movimentacao,
-    onSuccess: () => router.push('/financeiro/movimentacoes'),
-  })
+  const autorizado = podeGerenciarFinanceiro(role, capacidadesExtras)
 
   if (!hidratado) {
     return (
@@ -40,6 +30,19 @@ export default function EditarMovimentacaoPage() {
   if (!autorizado) {
     return <AcessoRestrito />
   }
+
+  return <FormularioEdicao />
+}
+
+function FormularioEdicao() {
+  const { id } = useParams<{ id: string }>()
+  const router = useRouter()
+  const { data: movimentacao, isPending, isError, refetch } = useMovimentacao(id)
+  const form = useMovimentacaoForm({
+    movimentacaoId: id,
+    movimentacaoInicial: movimentacao,
+    onSuccess: () => router.push('/financeiro/movimentacoes'),
+  })
 
   if (isPending) {
     return (

@@ -55,6 +55,7 @@ public class PessoaService {
     private final MinisterioMembroRepository ministerioMembroRepository;
     private final MovimentacaoContribuinteRepository movimentacaoContribuinteRepository;
     private final VisitanteRepository visitanteRepository;
+    private final com.domus.api.modules.contapagar.ContaAPagarRepository contaAPagarRepository;
 
     @Transactional(readOnly = true)
     public java.util.List<String> listarBairros(UUID igrejaId) {
@@ -396,6 +397,7 @@ public class PessoaService {
         ministerioMembroRepository.deleteByPessoaId(id);
         visitanteRepository.desvincularConvertido(id);
         eventoResponsavelRepository.desvincularPessoa(id, nome);
+        contaAPagarRepository.desvincularBeneficiario(id);
 
         membroRepository.hardDeleteById(id);
         outboxRegistrador.registrar(TipoEntidadeOutbox.PESSOA, TipoEventoOutbox.REMOVIDO, id, igrejaId);

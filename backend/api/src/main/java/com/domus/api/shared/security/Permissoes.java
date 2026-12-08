@@ -1,6 +1,7 @@
 package com.domus.api.shared.security;
 
-import java.util.Collections;
+import com.domus.api.modules.usuario.CapacidadeUsuario;
+
 import java.util.EnumSet;
 import java.util.Set;
 
@@ -48,13 +49,18 @@ public final class Permissoes {
     /** Movimentações, categorias, relatórios e dashboard. */
     public static boolean podeVerFinanceiro(String role) { return tem(role, SO_ADMIN); }
     public static boolean podeVerFinanceiro(String role, Set<String> capacidadesExtras) {
-        return temCapacidade(role, capacidadesExtras, SO_ADMIN, "TESOUREIRO");
+        return podeGerenciarFinanceiro(role, capacidadesExtras)
+                || (capacidadesExtras != null && capacidadesExtras.contains(CapacidadeUsuario.FINANCEIRO_LEITURA.name()));
     }
 
-    /** Busca global: inclui usuários e dados financeiros nos resultados. */
-    public static boolean podeVerUsuariosEFinanceiroNaBuscaGlobal(String role) { return tem(role, SO_ADMIN); }
-    public static boolean podeVerUsuariosEFinanceiroNaBuscaGlobal(String role, Set<String> capacidadesExtras) {
-        return temCapacidade(role, capacidadesExtras, SO_ADMIN, "TESOUREIRO");
+    /** Alterações em movimentações, categorias, contas, pagamentos e anexos. */
+    public static boolean podeGerenciarFinanceiro(String role, Set<String> capacidadesExtras) {
+        return temCapacidade(role, capacidadesExtras, SO_ADMIN, CapacidadeUsuario.TESOUREIRO.name());
+    }
+
+    /** A busca de usuários conserva a permissão anterior à capacidade de consulta financeira. */
+    public static boolean podeVerUsuariosNaBuscaGlobal(String role, Set<String> capacidadesExtras) {
+        return temCapacidade(role, capacidadesExtras, SO_ADMIN, CapacidadeUsuario.TESOUREIRO.name());
     }
 
     /** Criar, renomear, arquivar ministério e promover/rebaixar líder. */

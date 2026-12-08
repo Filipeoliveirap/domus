@@ -30,6 +30,7 @@ public class CobrancaEventoService {
     private final org.springframework.context.ApplicationEventPublisher eventPublisher;
     private final SecureRandom random = new SecureRandom();
 
+    @org.springframework.beans.factory.annotation.Autowired
     public CobrancaEventoService(CobrancaEventoRepository repository,
                                  CalculadoraTaxaPagamento calculadora,
                                  LimitesPagamentoProperties limites,

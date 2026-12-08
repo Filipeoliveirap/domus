@@ -25,8 +25,8 @@ public class ConsolidadoController {
     public ConsolidadoResponse consolidado(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataInicio,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataFim) {
-        if (!Permissoes.podeVerFinanceiro(usuarioAutenticado.getRole(), usuarioAutenticado.getCapacidadesExtras())) {
-            throw new AccessDeniedException("Só um administrador ou tesoureiro pode acessar o financeiro.");
+        if (!Permissoes.podeGerenciarFinanceiro(usuarioAutenticado.getRole(), usuarioAutenticado.getCapacidadesExtras())) {
+            throw new AccessDeniedException("Você não tem permissão para consultar o consolidado das congregações.");
         }
         if (familiaIgrejaService.ehFilha(usuarioAutenticado.getIgrejaId())) {
             throw new AccessDeniedException("O consolidado do grupo só é visível pela igreja sede.");

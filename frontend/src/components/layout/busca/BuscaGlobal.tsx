@@ -6,6 +6,8 @@ import { Search, X, Users, Calendar, UserCog, Wallet, Tag, Loader2, Home, UserPl
 import { useBuscaGlobal, type ResultadoBusca } from '@/hooks/busca/useBuscaGlobal'
 import { useRotulos } from '@/lib/rotulos/useRotulos'
 import { Transicao } from '@/components/common/Transicao/Transicao'
+import { podeVerFinanceiro, podeVerUsuariosNaBuscaGlobal } from '@/lib/permissoes'
+import { useAuthStore } from '@/store/authStore'
 import styles from './BuscaGlobal.module.css'
 
 const ORDEM_TIPOS: ResultadoBusca['tipo'][] = ['PESSOA', 'EVENTO', 'VISITANTE', 'CELULA', 'MINISTERIO', 'MOVIMENTACAO', 'CATEGORIA', 'USUARIO']
@@ -16,6 +18,10 @@ export function BuscaGlobal() {
   const router = useRouter()
   const wrapperRef = useRef<HTMLDivElement>(null)
   const { ministerio, celula } = useRotulos()
+  const role = useAuthStore((s) => s.role)
+  const capacidadesExtras = useAuthStore((s) => s.capacidadesExtras)
+  const verFinanceiro = podeVerFinanceiro(role, capacidadesExtras)
+  const verUsuarios = podeVerUsuariosNaBuscaGlobal(role, capacidadesExtras)
 
   const TIPO_CONFIG: Record<ResultadoBusca['tipo'], {
     label: string
@@ -47,11 +53,14 @@ export function BuscaGlobal() {
   }, [])
 
   const agrupados = (resultados ?? []).reduce((acc, r) => {
-    (acc[r.tipo] ??= []).push(r)
+    if (r.tipo === 'USUARIO' && !verUsuarios) return acc
+    if ((r.tipo === 'MOVIMENTACAO' || r.tipo === 'CATEGORIA') && !verFinanceiro) return acc
+    const grupo = acc[r.tipo] ??= []
+    grupo.push(r)
     return acc
   }, {} as Record<ResultadoBusca['tipo'], ResultadoBusca[]>)
 
-  const temResultados = (resultados?.length ?? 0) > 0
+  const temResultados = Object.keys(agrupados).length > 0
   const mostrarDropdown = aberto && termo.trim().length >= 2
 
   function selecionar(r: ResultadoBusca) {
@@ -70,7 +79,7 @@ export function BuscaGlobal() {
         <input
           type="text"
           className={styles.input}
-          placeholder="Buscar pessoas, eventos, finanças..."
+          placeholder={verFinanceiro ? 'Buscar pessoas, eventos, finanças...' : 'Buscar pessoas, eventos...'}
           value={termo}
           onChange={(e) => { setTermo(e.target.value); setAberto(true) }}
           onFocus={() => setAberto(true)}

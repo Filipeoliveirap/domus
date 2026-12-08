@@ -1,4 +1,5 @@
 'use client'
+import type { CapacidadeUsuario } from '@/types/usuario.types'
 
 import { useEffect, useState } from 'react'
 import { clsx } from 'clsx'
@@ -59,10 +60,12 @@ export function ModalConcederAcesso({
 
   const [secretario, setSecretario] = useState(false)
   const [tesoureiro, setTesoureiro] = useState(false)
+  const [consultaFinanceira, setConsultaFinanceira] = useState(false)
 
-  const capacidades: string[] = []
+  const capacidades: CapacidadeUsuario[] = []
   if (secretario) capacidades.push('SECRETARIO')
   if (tesoureiro) capacidades.push('TESOUREIRO')
+  if (consultaFinanceira) capacidades.push('FINANCEIRO_LEITURA')
 
   const onSubmit = (data: ConcederAcessoFormData) => {
     if (semEmail && !data.email) {
@@ -189,7 +192,15 @@ export function ModalConcederAcesso({
                 <input type="checkbox" className={styles.capCheck} checked={tesoureiro} onChange={e => setTesoureiro(e.target.checked)} />
                 <span className={styles.capTexto}>
                   <span className={styles.capTitulo}>Tesoureiro</span>
-                  <span className={styles.capDesc}>Acesso ao financeiro</span>
+                  <span className={styles.capDesc}>Consulta e gerencia o financeiro</span>
+                </span>
+              </label>
+              <label className={styles.capCard}>
+                <input type="checkbox" className={styles.capCheck} checked={consultaFinanceira}
+                  onChange={e => setConsultaFinanceira(e.target.checked)} />
+                <span className={styles.capTexto}>
+                  <span className={styles.capTitulo}>Financeiro — somente leitura</span>
+                  <span className={styles.capDesc}>Consulta lançamentos, relatórios e comprovantes</span>
                 </span>
               </label>
             </div>

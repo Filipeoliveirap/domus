@@ -1,4 +1,5 @@
 export type Role = 'ADMIN_IGREJA' | 'LIDER' | 'ACESSO_COMUM';
+export type CapacidadeUsuario = 'SECRETARIO' | 'TESOUREIRO' | 'FINANCEIRO_LEITURA';
 
 export interface UsuarioResponse {
   id: string;

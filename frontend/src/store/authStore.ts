@@ -29,7 +29,7 @@ interface AuthState {
   statusAssinatura: 'TRIAL' | 'ATIVA' | 'PAUSADA' | 'CANCELADA' | null
   login: (data: Sessao) => void
   logout: () => void
-  atualizarUsuarioLogado: (data: Partial<Pick<AuthState, 'nome' | 'role' | 'fotoId' | 'cargo' | 'igrejaSigla' | 'igrejaLogoId' | 'rotulos'>>) => void
+  atualizarUsuarioLogado: (data: Partial<Pick<AuthState, 'nome' | 'role' | 'fotoId' | 'cargo' | 'igrejaSigla' | 'igrejaLogoId' | 'rotulos' | 'capacidadesExtras'>>) => void
   atualizarExclusaoAgendada: (exclusaoAgendadaEm: string | null, diasRestantes: number | null) => void
   confirmarAceiteTermos: () => void
   setHidratado: () => void

@@ -59,3 +59,20 @@
 }
 
 .conteudo { width: 100%; }
+
+@media (max-width: 640px) {
+  .abas {
+    min-width: 0;
+    gap: 16px;
+    overflow-x: auto;
+  }
+
+  .aba {
+    flex-shrink: 0;
+    padding-bottom: 12px;
+    font-size: var(--font-size-sm);
+    white-space: nowrap;
+  }
+
+  .abaAtiva::after { bottom: 0; }
+}

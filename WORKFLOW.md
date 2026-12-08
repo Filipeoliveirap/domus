@@ -1,4 +1,8 @@
 # Workflow de feature/task — Domus
+**Orquestrador Automatizado Oficial:** Para executar este fluxo de ponta a ponta sem esquecer etapas intermediárias, invoque a skill `/domus-task <descrição>` no terminal. Ela orquestra os agentes especializados    
+pelas fases abaixo com 3 gates humanos de aprovação.
+                                                                                                                                                                                                                           
+---   
 
 Como eu (Claude) trabalho quando você pede uma feature ou task. **Sempre completo** —
 mesmo pra coisa trivial, todas as fases rodam (rápido quando trivial). Você me cobra de

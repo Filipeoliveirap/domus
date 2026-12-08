@@ -66,7 +66,7 @@ public class SecurityConfig {
                                 "/igrejas/registrar-congregacao",
                                 "/cobrancas/id/**", "/cobrancas/*/pagar", "/cobrancas/*/status",
                                 "/cobrancas/*/pix", "/cobrancas/*/reiniciar", "/cobrancas/*/cancelar-inscricao",
-                                "/cobrancas/*"))
+                                "/cobrancas/*", "/api/admin/**"))
                 .cors(org.springframework.security.config.Customizer.withDefaults())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
@@ -84,8 +84,10 @@ public class SecurityConfig {
                                 "/auth/refresh",
                                 "/auth/logout",
                                 "/auth/forgot-password",
-                                "/auth/reset-password"
+                                "/auth/reset-password",
+                                "/api/admin/auth/login"
                         ).permitAll()
+                        .requestMatchers("/api/admin/**").hasAuthority("ROLE_DOMUS_ADMIN")
                         .requestMatchers("/convites/**").permitAll()
                         .requestMatchers("/pagamentos/mercadopago/webhook").permitAll()
                         // Retry de "Estorno pendente" (2026-08-27) é ação de gestão, não do
@@ -103,6 +105,8 @@ public class SecurityConfig {
                         // comentário abaixo — todo subcaminho de /igrejas/minha precisa do próprio matcher.
                         .requestMatchers("/igrejas/minha/logo").hasRole(ADMIN)
                         .requestMatchers("/igrejas/minha/rotulos").hasRole(ADMIN)
+                        .requestMatchers("/igrejas/minha/consulta-financeira",
+                                         "/api/igrejas/minha/consulta-financeira").hasRole(ADMIN)
                         // Consultar (GET /status, só devolve um booleano "conectada") é liberado
                         // pra QUALQUER perfil logado, não só admin — sem isso, o front tratava
                         // 403/sem-dado como "não conectada" e bloqueava/avisava errado quem não é

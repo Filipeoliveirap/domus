@@ -13,10 +13,11 @@ import { EstadoErro } from '@/components/common/EstadoErro/EstadoErro'
 
 interface DrawerDetalheMovimentacaoProps {
   movimentacaoId: string
+  podeGerenciar: boolean
   onClose: () => void
 }
 
-export function DrawerDetalheMovimentacao({ movimentacaoId, onClose }: DrawerDetalheMovimentacaoProps) {
+export function DrawerDetalheMovimentacao({ movimentacaoId, podeGerenciar, onClose }: DrawerDetalheMovimentacaoProps) {
   const { data: mov, isPending, isError, refetch } = useMovimentacao(movimentacaoId)
   const { saindo, fechar } = useFecharAnimado(onClose, 260)
 
@@ -36,7 +37,7 @@ export function DrawerDetalheMovimentacao({ movimentacaoId, onClose }: DrawerDet
         role="dialog"
         aria-modal="true"
       >
-        {mov && !mov.arquivada && (
+        {podeGerenciar && mov && !mov.arquivada && (
           <Link
             href={`/financeiro/movimentacoes/${movimentacaoId}`}
             className={styles.btnEditar}
@@ -64,7 +65,10 @@ export function DrawerDetalheMovimentacao({ movimentacaoId, onClose }: DrawerDet
               {mov.arquivada && (
                 <Link href="/financeiro/movimentacoes/arquivadas" className={styles.avisoArquivada} onClick={onClose}>
                   <Archive size={16} />
-                  <span>Esta movimentação está arquivada. Toque para restaurá-la na lista de arquivadas.</span>
+                  <span>{podeGerenciar
+                    ? 'Esta movimentação está arquivada. Toque para restaurá-la na lista de arquivadas.'
+                    : 'Esta movimentação está arquivada.'}
+                  </span>
                 </Link>
               )}
               <div className={styles.topo}>

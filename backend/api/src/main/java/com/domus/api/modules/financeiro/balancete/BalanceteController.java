@@ -20,7 +20,7 @@ public class BalanceteController {
 
     private void exigirFinanceiro() {
         if (!Permissoes.podeVerFinanceiro(usuarioAutenticado.getRole(), usuarioAutenticado.getCapacidadesExtras())) {
-            throw new AccessDeniedException("Só um administrador ou tesoureiro pode acessar o financeiro.");
+            throw new AccessDeniedException("Você não tem permissão para consultar o financeiro.");
         }
     }
 
@@ -32,7 +32,9 @@ public class BalanceteController {
 
     @GetMapping("/balancete-anual/congregacoes")
     public BalanceteFamiliaResponseDTO balanceteFamilia(@RequestParam int ano) {
-        exigirFinanceiro();
+        if (!Permissoes.podeGerenciarFinanceiro(usuarioAutenticado.getRole(), usuarioAutenticado.getCapacidadesExtras())) {
+            throw new AccessDeniedException("Você não tem permissão para consultar o balancete das congregações.");
+        }
         if (familiaIgrejaService.ehFilha(usuarioAutenticado.getIgrejaId())) {
             throw new AccessDeniedException("O balancete do grupo só é visível pela igreja sede.");
         }

@@ -3,9 +3,33 @@ import { api } from '@/lib/api'
 import { Endpoints } from '@/lib/endpoints'
 import { notificar } from '@/components/common/Notificacao/notificar'
 import { useAuthStore } from '@/store/authStore'
+import { authService } from '@/services/auth.service'
 import type { AtualizarIgrejaRequest, IgrejaDetalhe } from '@/types/igreja/igreja.type'
 
 const CHAVE = ['igreja', 'minha']
+
+export function useAtualizarConsultaFinanceira() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (habilitada: boolean) => {
+      await api.put(Endpoints.igreja.CONSULTA_FINANCEIRA, { habilitada })
+    },
+    onSuccess: (_, habilitada) => {
+      queryClient.setQueryData<IgrejaDetalhe>(CHAVE, (atual) =>
+        atual ? { ...atual, consultaFinanceiraParaTodos: habilitada } : atual,
+      )
+      void authService.me({ semRedirect: true }).then((sessao) => {
+        const atual = useAuthStore.getState()
+        if (atual.id === sessao.id && atual.igrejaId === sessao.igrejaId) {
+          atual.atualizarUsuarioLogado({ capacidadesExtras: sessao.capacidadesExtras ?? [] })
+        }
+      }).catch(() => undefined)
+      notificar.sucesso(habilitada ? 'Consulta financeira liberada' : 'Consulta financeira coletiva desativada')
+    },
+    onError: () => notificar.erro('Não foi possível alterar a consulta financeira', 'Tente novamente em instantes.'),
+  })
+}
 
 export function useMinhaIgreja(enabled = true) {
   return useQuery({

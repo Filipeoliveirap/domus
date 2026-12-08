@@ -23,17 +23,21 @@ public class RelatorioController {
     private final FamiliaIgrejaService familiaService;
     private final UsuarioAutenticado usuarioAutenticado;
 
-    /** {@code igrejaId} ausente = minha igreja; presente, só passa se pertencer à minha família (senão é IDOR). */
     private UUID escopo(UUID igrejaId) {
-        return familiaService.resolverEscopo(usuarioAutenticado.getIgrejaId(), igrejaId);
-    }
-
-    private void exigirFinanceiro() {
-        if (!Permissoes.podeVerFinanceiro(usuarioAutenticado.getRole(),
-                usuarioAutenticado.getCapacidadesExtras())) {
-            throw new AccessDeniedException(
-                    "Só um administrador ou tesoureiro pode acessar o financeiro.");
+        var role = usuarioAutenticado.getRole();
+        var capacidades = usuarioAutenticado.getCapacidadesExtras();
+        if (!Permissoes.podeVerFinanceiro(role, capacidades)) {
+            throw new AccessDeniedException("Você não tem permissão para consultar o financeiro.");
         }
+
+        UUID propriaIgreja = usuarioAutenticado.getIgrejaId();
+        if (igrejaId == null || igrejaId.equals(propriaIgreja)) {
+            return propriaIgreja;
+        }
+        if (!Permissoes.podeGerenciarFinanceiro(role, capacidades)) {
+            throw new AccessDeniedException("A consulta financeira é restrita à sua igreja.");
+        }
+        return familiaService.resolverEscopo(propriaIgreja, igrejaId);
     }
 
     @GetMapping("/resumo")
@@ -42,7 +46,6 @@ public class RelatorioController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataFim,
             @RequestParam(required = false) UUID igrejaId,
             @RequestParam(required = false) Vinculo vinculo) {
-        exigirFinanceiro();
         return service.resumoPorPeriodo(escopo(igrejaId), dataInicio, dataFim, vinculo);
     }
 
@@ -52,7 +55,6 @@ public class RelatorioController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataFim,
             @RequestParam(required = false) UUID igrejaId,
             @RequestParam(required = false) Vinculo vinculo) {
-        exigirFinanceiro();
         return service.porCategoria(escopo(igrejaId), dataInicio, dataFim, vinculo);
     }
 
@@ -62,7 +64,6 @@ public class RelatorioController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataFim,
             @RequestParam(required = false) UUID igrejaId,
             @RequestParam(required = false) Vinculo vinculo) {
-        exigirFinanceiro();
         return service.evolucaoMensal(escopo(igrejaId), dataInicio, dataFim, vinculo);
     }
 
@@ -72,7 +73,6 @@ public class RelatorioController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataFim,
             @RequestParam(required = false) UUID igrejaId,
             @RequestParam(required = false) Vinculo vinculo) {
-        exigirFinanceiro();
         return service.maiorLancamento(escopo(igrejaId), dataInicio, dataFim, vinculo);
     }
 
@@ -82,7 +82,6 @@ public class RelatorioController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataFim,
             @RequestParam(required = false) UUID igrejaId,
             @RequestParam(required = false) Vinculo vinculo) {
-        exigirFinanceiro();
         return service.porContribuinte(escopo(igrejaId), dataInicio, dataFim, vinculo);
     }
 }

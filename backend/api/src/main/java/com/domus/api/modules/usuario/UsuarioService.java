@@ -447,12 +447,13 @@ public class UsuarioService {
     }
 
     private static final java.util.Set<String> CAPACIDADES_VALIDAS =
-            java.util.Set.of("SECRETARIO", "TESOUREIRO");
+            java.util.Arrays.stream(CapacidadeUsuario.values()).map(Enum::name)
+                    .collect(java.util.stream.Collectors.toUnmodifiableSet());
 
     private void validarCapacidade(String capacidade) {
         if (!CAPACIDADES_VALIDAS.contains(capacidade)) {
             throw new BusinessException("CAPACIDADE_INVALIDA",
-                    "Capacidade inválida. Use SECRETARIO ou TESOUREIRO.");
+                    "Capacidade inválida.");
         }
     }
 

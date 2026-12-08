@@ -20,7 +20,7 @@ import { useMaiorLancamento } from '@/hooks/financeiro/relatorio/useMaiorLancame
 import styles from './relatorios.module.css'
 import { AcessoRestrito } from '@/components/common/AcessoRestrito/AcessoRestrito'
 import { useAuthStore } from '@/store/authStore'
-import { podeVerFinanceiro } from '@/lib/permissoes'
+import { podeGerenciarFinanceiro, podeVerFinanceiro } from '@/lib/permissoes'
 import { useConsolidado, useVinculoStatus } from '@/hooks/igreja/useVinculo'
 import { VisaoGeralCongregacoes } from './VisaoGeralCongregacoes'
 import { useFiltrosUrl } from '@/hooks/busca/useFiltrosUrl'
@@ -93,9 +93,10 @@ export default function RelatoriosPage() {
       ? { dataInicio, dataFim }
       : calcularPeriodo(preset)
 
-  const vinculo = useVinculoStatus(autorizado)
+  const podeVerCongregacoes = podeGerenciarFinanceiro(role, capacidadesExtras)
+  const vinculo = useVinculoStatus(podeVerCongregacoes)
   // A aba só existe para quem é mãe — quem não tem congregação não teria o que ver nela.
-  const ehMae = vinculo.data?.estado === 'MAE'
+  const ehMae = podeVerCongregacoes && vinculo.data?.estado === 'MAE'
 
   // Derivado, não sincronizado por efeito: se `ehMae` virar false com aba='CONGREGACOES', cai direto pra MINHA_IGREJA sem useEffect.
   const abaEfetiva: Aba = ehMae ? aba : 'MINHA_IGREJA'

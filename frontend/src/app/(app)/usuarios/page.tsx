@@ -222,7 +222,13 @@ function UsuariosConteudo() {
                       </span>
                       {u.capacidadesExtras?.map(c => (
                         <span key={c} className={styles.badgeCapacidade}>
-                          {c === 'SECRETARIO' ? 'Secretário' : 'Tesoureiro'}
+                          {c === 'SECRETARIO'
+                            ? 'Secretário'
+                            : c === 'TESOUREIRO'
+                              ? 'Tesoureiro'
+                              : c === 'FINANCEIRO_LEITURA'
+                                ? 'Consulta financeira'
+                                : c}
                         </span>
                       ))}
                     </td>

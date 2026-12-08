@@ -90,7 +90,15 @@ export function ModalDetalheUsuario({ usuarioId, onClose }: Props) {
               {usuario.capacidadesExtras && usuario.capacidadesExtras.length > 0 && (
                 <div className={styles.linha}>
                   <KeyRound size={16} className={styles.iconeLinha} />
-                  <span>{usuario.capacidadesExtras.join(', ')}</span>
+                  <span>{usuario.capacidadesExtras.map((capacidade) => (
+                    capacidade === 'SECRETARIO'
+                      ? 'Secretário'
+                      : capacidade === 'TESOUREIRO'
+                        ? 'Tesoureiro'
+                        : capacidade === 'FINANCEIRO_LEITURA'
+                          ? 'Consulta financeira'
+                          : capacidade
+                  )).join(', ')}</span>
                 </div>
               )}
 

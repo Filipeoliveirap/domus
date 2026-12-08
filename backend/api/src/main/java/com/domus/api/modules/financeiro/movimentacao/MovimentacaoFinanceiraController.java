@@ -27,11 +27,19 @@ public class MovimentacaoFinanceiraController {
     private final MovimentacaoFinanceiraService service;
     private final UsuarioAutenticado usuarioAutenticado;
 
-    private void exigirFinanceiro() {
+    private void exigirConsultaFinanceira() {
         if (!Permissoes.podeVerFinanceiro(usuarioAutenticado.getRole(),
                 usuarioAutenticado.getCapacidadesExtras())) {
             throw new AccessDeniedException(
-                    "Só um administrador ou tesoureiro pode acessar o financeiro.");
+                    "Você não tem permissão para consultar o financeiro.");
+        }
+    }
+
+    private void exigirGestaoFinanceira() {
+        if (!Permissoes.podeGerenciarFinanceiro(usuarioAutenticado.getRole(),
+                usuarioAutenticado.getCapacidadesExtras())) {
+            throw new AccessDeniedException(
+                    "Você não tem permissão para alterar o financeiro.");
         }
     }
 
@@ -44,7 +52,7 @@ public class MovimentacaoFinanceiraController {
             @RequestParam(required = false) @Size(max = 200, message = "Termo de busca muito longo.") String q,
             @RequestParam(required = false) UUID pessoaId,
             @PageableDefault(size = 15) Pageable pageable) {
-        exigirFinanceiro();
+        exigirConsultaFinanceira();
         UUID igrejaId = usuarioAutenticado.getIgrejaId();
         return service.listar(igrejaId, tipo, categoriaId, dataInicio, dataFim, q, pessoaId, pageable);
     }
@@ -57,14 +65,14 @@ public class MovimentacaoFinanceiraController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataFim,
             @RequestParam(required = false) @Size(max = 200, message = "Termo de busca muito longo.") String q,
             @RequestParam(required = false) UUID pessoaId) {
-        exigirFinanceiro();
+        exigirConsultaFinanceira();
         UUID igrejaId = usuarioAutenticado.getIgrejaId();
         return service.totais(igrejaId, tipo, categoriaId, dataInicio, dataFim, q, pessoaId);
     }
 
     @GetMapping("/{id}")
     public MovimentacaoResponse buscar(@PathVariable UUID id) {
-        exigirFinanceiro();
+        exigirConsultaFinanceira();
         UUID igrejaId = usuarioAutenticado.getIgrejaId();
         return service.buscarPorId(id, igrejaId);
     }
@@ -72,7 +80,7 @@ public class MovimentacaoFinanceiraController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public MovimentacaoResponse cadastrar(@Valid @RequestBody MovimentacaoRequestDTO dto) {
-        exigirFinanceiro();
+        exigirGestaoFinanceira();
         UUID igrejaId = usuarioAutenticado.getIgrejaId();
         UUID usuarioId = usuarioAutenticado.getUsuarioId();
         return service.cadastrar(dto, igrejaId, usuarioId);
@@ -80,7 +88,7 @@ public class MovimentacaoFinanceiraController {
 
     @PutMapping("/{id}")
     public MovimentacaoResponse atualizar(@PathVariable UUID id, @Valid @RequestBody MovimentacaoRequestDTO dto) {
-        exigirFinanceiro();
+        exigirGestaoFinanceira();
         UUID igrejaId = usuarioAutenticado.getIgrejaId();
         UUID usuarioId = usuarioAutenticado.getUsuarioId();
         return service.atualizar(id, dto, igrejaId, usuarioId);
@@ -89,28 +97,28 @@ public class MovimentacaoFinanceiraController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void arquivar(@PathVariable UUID id) {
-        exigirFinanceiro();
+        exigirGestaoFinanceira();
         UUID igrejaId = usuarioAutenticado.getIgrejaId();
         service.arquivar(id, igrejaId);
     }
 
     @GetMapping("/arquivadas")
     public java.util.List<MovimentacaoArquivadaResponse> arquivadas() {
-        exigirFinanceiro();
+        exigirConsultaFinanceira();
         return service.listarArquivadas(usuarioAutenticado.getIgrejaId());
     }
 
     @PostMapping("/{id}/restaurar")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void restaurar(@PathVariable UUID id) {
-        exigirFinanceiro();
+        exigirGestaoFinanceira();
         service.restaurar(id, usuarioAutenticado.getIgrejaId());
     }
 
     @DeleteMapping("/{id}/definitivo")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void excluirDefinitivo(@PathVariable UUID id) {
-        exigirFinanceiro();
+        exigirGestaoFinanceira();
         service.excluirDefinitivo(id, usuarioAutenticado.getIgrejaId());
     }
 }

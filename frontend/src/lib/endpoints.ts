@@ -153,6 +153,7 @@ export const Endpoints = {
 
   igreja: {
     MINHA: '/igrejas/minha',
+    CONSULTA_FINANCEIRA: '/igrejas/minha/consulta-financeira',
     ROTULOS: '/igrejas/minha/rotulos',
     LOGO: '/igrejas/minha/logo',
     exclusao: {

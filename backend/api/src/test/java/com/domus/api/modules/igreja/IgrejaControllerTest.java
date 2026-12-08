@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -190,5 +191,24 @@ class IgrejaControllerTest implements PostgresTestContainerSupport {
                                 .content("{\"fotoId\":null}"),
                         admin))
                 .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void somenteAdminPodeConfigurarConsultaFinanceiraDaSuaIgreja() throws Exception {
+        String rota = "/igrejas/minha/consulta-financeira";
+        mockMvc.perform(auth.autenticado(put(rota).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"habilitada\":true}"), usuarioComRole("LIDER")))
+                .andExpect(status().isForbidden());
+        entityManager.flush();
+        assertThat(igrejaRepository.findById(igreja.getId()).orElseThrow().isConsultaFinanceiraParaTodos()).isFalse();
+
+        Usuario admin = usuarioComRole("ADMIN_IGREJA");
+        mockMvc.perform(auth.autenticado(put(rota).contentType(MediaType.APPLICATION_JSON)
+                .content("{}"), admin)).andExpect(status().isBadRequest());
+        mockMvc.perform(auth.autenticado(put(rota).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"habilitada\":true}"), admin)).andExpect(status().isNoContent());
+        entityManager.flush();
+        entityManager.clear();
+        assertThat(igrejaRepository.findById(igreja.getId()).orElseThrow().isConsultaFinanceiraParaTodos()).isTrue();
     }
 }

@@ -38,7 +38,7 @@ export function ModalPagamento({ aberto, conta, onClose, onSubmit }: Props) {
   const hoje = new Date().toISOString().split('T')[0]
 
   const { register, handleSubmit, setValue, reset, watch, formState: { errors } } = useForm<PagamentoFormValues>({
-    resolver: zodResolver(pagamentoSchema),
+    resolver: zodResolver(pagamentoSchema) as any,
     defaultValues: {
       valor: restante > 0 ? restante.toFixed(2) : '',
       data: hoje,

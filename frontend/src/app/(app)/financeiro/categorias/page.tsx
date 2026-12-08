@@ -18,7 +18,7 @@ import { Transicao } from '@/components/common/Transicao/Transicao'
 import { useBuscaUrl } from '@/hooks/busca/useBuscaUrl'
 import { AcessoRestrito } from '@/components/common/AcessoRestrito/AcessoRestrito'
 import { useAuthStore } from '@/store/authStore'
-import { podeVerFinanceiro } from '@/lib/permissoes'
+import { podeGerenciarFinanceiro, podeVerFinanceiro } from '@/lib/permissoes'
 import { EstadoVazio } from "@/components/common/EstadoVazio/EstadoVazio";
 import { SearchX, Inbox } from 'lucide-react'
 import { SkeletonCategorias } from "./SkeletonCategorias";
@@ -32,20 +32,20 @@ function IconeTipo({ tipo }: { tipo: CategoriaResponse['tipo'] }) {
   return <ArrowLeftRight size={20} />
 }
 
-function CabecalhoTabela() {
+function CabecalhoTabela({ podeGerenciar }: { podeGerenciar: boolean }) {
   return (
-    <div className={styles.tabelaHeader}>
+    <div className={clsx(styles.tabelaHeader, !podeGerenciar && styles.semAcoes)}>
       <span className={styles.colNome}>NOME</span>
       <span className={styles.colTipo}>TIPO</span>
-      <span className={styles.colAcoes}>AÇÕES</span>
+      {podeGerenciar && <span className={styles.colAcoes}>AÇÕES</span>}
     </div>
   )
 }
 
-function PainelCarregando() {
+function PainelCarregando({ podeGerenciar = false }: { podeGerenciar?: boolean }) {
   return (
     <div className={styles.painel}>
-      <CabecalhoTabela />
+      <CabecalhoTabela podeGerenciar={podeGerenciar} />
       <SkeletonCategorias linhas={8} />
     </div>
   )
@@ -63,6 +63,7 @@ function CategoriasConteudo() {
   const role = useAuthStore((s) => s.role)
   const capacidadesExtras = useAuthStore(s => s.capacidadesExtras)
   const autorizado = podeVerFinanceiro(role, capacidadesExtras)
+  const podeGerenciar = podeGerenciarFinanceiro(role, capacidadesExtras)
 
   const { data, isLoading, isError, isFetching, refetch } = useCategorias({
     q: buscaDebounced,
@@ -117,9 +118,11 @@ function CategoriasConteudo() {
           </div>
           <p className={styles.subtitulo}>Classificações das movimentações financeiras.</p>
         </div>
-        <button className={styles.botaoPrimario} onClick={() => setModalForm({ aberto: true })}>
-          Nova categoria
-        </button>
+        {podeGerenciar && (
+          <button className={styles.botaoPrimario} onClick={() => setModalForm({ aberto: true })}>
+            Nova categoria
+          </button>
+        )}
       </header>
 
       <div className={styles.barraBusca}>
@@ -138,7 +141,7 @@ function CategoriasConteudo() {
        <Transicao key={pagina} modo="fade">
         {isLoading ? (
           <>
-            <CabecalhoTabela />
+            <CabecalhoTabela podeGerenciar={podeGerenciar} />
             <SkeletonCategorias linhas={8} />
           </>
         ) : isError ? (
@@ -154,18 +157,18 @@ function CategoriasConteudo() {
             mensagem={
               buscaDebounced
                 ? `Não encontramos resultados para "${buscaDebounced}". Tente outro termo.`
-                : 'Comece criando a primeira categoria financeira.'
+                : podeGerenciar ? 'Comece criando a primeira categoria financeira.' : 'As categorias financeiras aparecem aqui.'
             }
             acaoSecundaria={buscaDebounced ? { label: 'Limpar busca', onClick: () => setBusca('') } : undefined}
-            acaoPrimaria={!buscaDebounced ? { label: 'Nova categoria', onClick: () => setModalForm({ aberto: true }) } : undefined}
+            acaoPrimaria={podeGerenciar && !buscaDebounced ? { label: 'Nova categoria', onClick: () => setModalForm({ aberto: true }) } : undefined}
           />
         ) : (
           <>
-            <CabecalhoTabela />
+            <CabecalhoTabela podeGerenciar={podeGerenciar} />
 
             <div className={`${styles.linhas} ${isFetching && !isLoading ? styles.listaAtualizando : ''}`}>
               {categorias.map((categoria) => (
-                <div key={categoria.id} className={clsx(styles.linha, destaqueId === categoria.id && styles.destacada)}>
+                <div key={categoria.id} className={clsx(styles.linha, !podeGerenciar && styles.semAcoes, destaqueId === categoria.id && styles.destacada)}>
                   <div className={styles.colNome}>
                     <span className={`${styles.iconeBox} ${styles[varianteTipoCategoria(categoria.tipo)]}`}>
                       <IconeTipo tipo={categoria.tipo} />
@@ -178,9 +181,11 @@ function CategoriasConteudo() {
                       {rotuloTipoCategoria(categoria.tipo)}
                     </span>
                   </div>
-                  <div className={styles.colAcoes}>
-                    <MenuAcoes itens={acoesDaLinha(categoria)} />
-                  </div>
+                  {podeGerenciar && (
+                    <div className={styles.colAcoes}>
+                      <MenuAcoes itens={acoesDaLinha(categoria)} />
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -208,7 +213,7 @@ function CategoriasConteudo() {
        </Transicao>
       </div>
 
-      {modalForm.aberto && (
+      {podeGerenciar && modalForm.aberto && (
         <ModalCategoriaForm
           categoria={modalForm.categoria}
           onClose={() => setModalForm({ aberto: false })}
@@ -218,14 +223,14 @@ function CategoriasConteudo() {
         />
       )}
 
-      {categoriaArquivando && (
+      {podeGerenciar && categoriaArquivando && (
         <ModalArquivarCategoria
           categoria={categoriaArquivando}
           onClose={() => setCategoriaArquivando(null)}
         />
       )}
 
-      {categoriaExcluindo && (
+      {podeGerenciar && categoriaExcluindo && (
         <ModalExcluirCategoria
           categoria={categoriaExcluindo}
           onClose={() => setCategoriaExcluindo(null)}

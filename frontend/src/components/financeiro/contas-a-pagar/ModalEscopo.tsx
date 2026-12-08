@@ -1,5 +1,6 @@
 'use client'
 
+import React, { useEffect } from 'react'
 import { AlertTriangle } from 'lucide-react'
 import { Button } from '@/components/common/button/Button'
 import { useFecharAnimado } from '@/hooks/useFecharAnimado'

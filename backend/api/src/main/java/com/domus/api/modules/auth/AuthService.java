@@ -7,7 +7,6 @@ import com.domus.api.modules.auth.DTO.LoginResponseDTO;
 import com.domus.api.modules.auth.DTO.SessaoDTO;
 import com.domus.api.modules.auth.DTO.TokenPairDTO;
 import com.domus.api.modules.usuario.Usuario;
-import com.domus.api.modules.usuario.UsuarioCapacidade;
 import com.domus.api.modules.usuario.UsuarioCapacidadeRepository;
 import com.domus.api.modules.usuario.UsuarioRepository;
 import com.domus.api.modules.termos.TermoAceiteService;
@@ -63,9 +62,15 @@ public class AuthService {
 
             var usuario = (Usuario) auth.getPrincipal();
 
-            if (usuario.getIgreja() != null && usuario.getIgreja().getStatusTenant() == com.domus.api.modules.igreja.StatusTenant.SUSPENSO) {
-                log.warn("Tentativa de login em tenant suspenso. igreja_id={}", usuario.getIgreja().getId());
-                throw new BusinessException("TENANT_SUSPENSO", "Conta suspensa. Entre em contato com o suporte");
+            if (usuario.getIgreja() != null) {
+                var igrejaEfetiva = (usuario.getIgreja().getIgrejaMae() != null) ? usuario.getIgreja().getIgrejaMae() : usuario.getIgreja();
+                if (igrejaEfetiva.getStatusTenant() == com.domus.api.modules.igreja.StatusTenant.SUSPENSO) {
+                    log.warn("Tentativa de login em tenant suspenso. igreja_id={}", usuario.getIgreja().getId());
+                    String msg = (igrejaEfetiva.getMotivoSuspensao() != null && !igrejaEfetiva.getMotivoSuspensao().isBlank())
+                            ? igrejaEfetiva.getMotivoSuspensao()
+                            : "Conta suspensa. Entre em contato com o suporte";
+                    throw new BusinessException("TENANT_SUSPENSO", msg);
+                }
             }
 
             var token = tokenService.generateToken(usuario);
@@ -90,8 +95,7 @@ public class AuthService {
                             ? usuario.getIgreja().getLogoFoto().getId() : null,
                     token,
                     refreshToken,
-                    capacidadeRepository.findByUsuarioId(usuario.getId()).stream()
-                            .map(UsuarioCapacidade::getCapacidade).toList()
+                    capacidadeRepository.buscarCapacidadesEfetivas(usuario.getId())
             );
 
         } catch (BadCredentialsException | InternalAuthenticationServiceException e) {
@@ -148,8 +152,7 @@ public class AuthService {
         return new SessaoDTO(sessao.id(), sessao.pessoaId(), sessao.nome(), sessao.role(),
                 sessao.igrejaId(), sessao.igrejaNome(), sessao.fotoId(),
                 sessao.cargo(), sessao.igrejaSigla(), sessao.igrejaLogoId(),
-                capacidadeRepository.findByUsuarioId(usuarioId).stream()
-                        .map(UsuarioCapacidade::getCapacidade).toList(),
+                capacidadeRepository.buscarCapacidadesEfetivas(usuarioId),
                 termoAceiteService.precisaAceitar(usuarioId),
                 termoAceiteService.dataUltimoAceite(usuarioId),
                 sessao.rotulos(),

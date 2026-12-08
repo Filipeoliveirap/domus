@@ -4,15 +4,14 @@ import { Suspense } from 'react'
 import { Skeleton } from '@/components/common/Skeleton/Skeleton'
 import { AcessoRestrito } from '@/components/common/AcessoRestrito/AcessoRestrito'
 import { useAuthStore } from '@/store/authStore'
-import { podeVerFinanceiro } from '@/lib/permissoes'
+import { podeGerenciarFinanceiro, podeVerFinanceiro } from '@/lib/permissoes'
 import { ContasAPagarPage } from '@/components/financeiro/contas-a-pagar/ContasAPagarPage'
-import FeatureGuard from '@/components/auth/FeatureGuard'
 import styles from './contas-a-pagar.module.css'
 
 export default function Page() {
-  const { role } = useAuthStore()
+  const { role, capacidadesExtras } = useAuthStore()
 
-  if (!podeVerFinanceiro(role)) {
+  if (!podeVerFinanceiro(role, capacidadesExtras)) {
     return <AcessoRestrito />
   }
 
@@ -26,7 +25,7 @@ export default function Page() {
         </div>
       }
     >
-      <ContasAPagarPage />
+      <ContasAPagarPage podeGerenciar={podeGerenciarFinanceiro(role, capacidadesExtras)} />
     </Suspense>
   )
 }

@@ -68,7 +68,7 @@ export function ModalContaForm({ aberto, conta, onClose, onSubmit }: Props) {
     reset,
     formState: { errors },
   } = useForm<ContaFormValues>({
-    resolver: zodResolver(contaSchema),
+    resolver: zodResolver(contaSchema) as any,
     defaultValues: {
       descricao: conta?.descricao ?? '',
       valor: formatarValorParaInput(conta?.valor),

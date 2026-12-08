@@ -12,6 +12,19 @@ public interface UsuarioCapacidadeRepository extends JpaRepository<UsuarioCapaci
 
     List<UsuarioCapacidade> findByUsuarioId(UUID usuarioId);
 
+    default List<String> buscarCapacidadesEfetivas(UUID usuarioId) {
+        return buscarCapacidadesEfetivas(usuarioId, CapacidadeUsuario.FINANCEIRO_LEITURA.name());
+    }
+
+    @Query(value = """
+            SELECT capacidade FROM usuario_capacidade WHERE usuario_id = :usuarioId
+            UNION
+            SELECT :consulta FROM usuario u JOIN igreja i ON i.id = u.igreja_id
+            WHERE u.id = :usuarioId AND i.consulta_financeira_para_todos
+            ORDER BY 1
+            """, nativeQuery = true)
+    List<String> buscarCapacidadesEfetivas(@Param("usuarioId") UUID usuarioId, @Param("consulta") String consulta);
+
     void deleteByUsuarioIdAndCapacidade(UUID usuarioId, String capacidade);
 
     void deleteByUsuarioId(UUID usuarioId);

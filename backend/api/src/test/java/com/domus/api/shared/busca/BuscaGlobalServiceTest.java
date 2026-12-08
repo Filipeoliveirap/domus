@@ -90,4 +90,12 @@ class BuscaGlobalServiceTest {
 
         assertThat(resultados).anyMatch(r -> r.tipo() == TipoEntidadeOutbox.VISITANTE);
     }
+    @Test
+    void leitorConsultaMovimentacoesECategoriasSemBuscarUsuarios() {
+        service.buscar("dizimo", igrejaId, "ACESSO_COMUM", Set.of("FINANCEIRO_LEITURA"));
+
+        verify(buscaMovimentacaoService).buscar("dizimo", igrejaId, 5);
+        verify(buscaCategoriaService).buscar("dizimo", igrejaId, 5);
+        verify(buscaUsuarioService, never()).buscar(any(), any(), anyInt());
+    }
 }

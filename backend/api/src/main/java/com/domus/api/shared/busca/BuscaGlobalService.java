@@ -52,8 +52,11 @@ public class BuscaGlobalService {
             resultados.addAll(buscaVisitanteService.buscar(termo, igrejaId, LIMITE_POR_TIPO));
         }
 
-        if (Permissoes.podeVerUsuariosEFinanceiroNaBuscaGlobal(role, capacidadesExtras)) {
+        if (Permissoes.podeVerUsuariosNaBuscaGlobal(role, capacidadesExtras)) {
             resultados.addAll(buscaUsuarioService.buscar(termo, igrejaId, LIMITE_POR_TIPO));
+        }
+
+        if (Permissoes.podeVerFinanceiro(role, capacidadesExtras)) {
             resultados.addAll(buscaMovimentacaoService.buscar(termo, igrejaId, LIMITE_POR_TIPO));
             resultados.addAll(buscaCategoriaService.buscar(termo, igrejaId, LIMITE_POR_TIPO));
         }

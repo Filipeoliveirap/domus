@@ -94,4 +94,69 @@ class AuthServiceTest {
         verify(usuarioRepository).save(argThat(u -> "hash-novo".equals(u.getSenhaHash())));
         verify(refreshTokenService).revogarTodasSessoesExceto(usuarioId, "token-atual");
     }
+
+    @Test
+    void login_tenantSuspenso_lancaExcecaoComMotivo() {
+        var igreja = new com.domus.api.modules.igreja.Igreja();
+        igreja.setId(UUID.randomUUID());
+        igreja.setStatusTenant(com.domus.api.modules.igreja.StatusTenant.SUSPENSO);
+        igreja.setMotivoSuspensao("Falta de pagamento");
+
+        var pessoa = new com.domus.api.modules.pessoa.Pessoa();
+        pessoa.setEmail("user@igreja.com");
+
+        Usuario usuario = usuarioComSenha("hash");
+        usuario.setPessoa(pessoa);
+        usuario.setIgreja(igreja);
+
+        var auth = mock(org.springframework.security.core.Authentication.class);
+        when(auth.getPrincipal()).thenReturn(usuario);
+        when(authenticationManager.authenticate(any())).thenReturn(auth);
+        when(usuarioRepository.findByEmail("user@igreja.com")).thenReturn(Optional.of(usuario));
+
+        var data = new com.domus.api.modules.auth.DTO.AuthenticationDTO("user@igreja.com", "senha123");
+
+        assertThatThrownBy(() -> service.login(data))
+                .isInstanceOf(BusinessException.class)
+                .satisfies(e -> {
+                    BusinessException be = (BusinessException) e;
+                    org.assertj.core.api.Assertions.assertThat(be.getCodigo()).isEqualTo("TENANT_SUSPENSO");
+                    org.assertj.core.api.Assertions.assertThat(be.getMessage()).isEqualTo("Falta de pagamento");
+                });
+    }
+
+    @Test
+    void login_filialComMatrizSuspensa_lancaExcecaoComMotivoDaMatriz() {
+        var matriz = new com.domus.api.modules.igreja.Igreja();
+        matriz.setId(UUID.randomUUID());
+        matriz.setStatusTenant(com.domus.api.modules.igreja.StatusTenant.SUSPENSO);
+        matriz.setMotivoSuspensao("Sede suspensa judicialmente");
+
+        var filial = new com.domus.api.modules.igreja.Igreja();
+        filial.setId(UUID.randomUUID());
+        filial.setStatusTenant(com.domus.api.modules.igreja.StatusTenant.ATIVO);
+        filial.setIgrejaMae(matriz);
+
+        var pessoa = new com.domus.api.modules.pessoa.Pessoa();
+        pessoa.setEmail("user@filial.com");
+
+        Usuario usuario = usuarioComSenha("hash");
+        usuario.setPessoa(pessoa);
+        usuario.setIgreja(filial);
+
+        var auth = mock(org.springframework.security.core.Authentication.class);
+        when(auth.getPrincipal()).thenReturn(usuario);
+        when(authenticationManager.authenticate(any())).thenReturn(auth);
+        when(usuarioRepository.findByEmail("user@filial.com")).thenReturn(Optional.of(usuario));
+
+        var data = new com.domus.api.modules.auth.DTO.AuthenticationDTO("user@filial.com", "senha123");
+
+        assertThatThrownBy(() -> service.login(data))
+                .isInstanceOf(BusinessException.class)
+                .satisfies(e -> {
+                    BusinessException be = (BusinessException) e;
+                    org.assertj.core.api.Assertions.assertThat(be.getCodigo()).isEqualTo("TENANT_SUSPENSO");
+                    org.assertj.core.api.Assertions.assertThat(be.getMessage()).isEqualTo("Sede suspensa judicialmente");
+                });
+    }
 }

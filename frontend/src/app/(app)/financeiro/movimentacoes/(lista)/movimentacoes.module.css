@@ -466,3 +466,16 @@
     justify-content: center;
   }
 }
+
+@media (min-width: 901px) {
+  .semAcoes { grid-template-columns: 2fr 1.2fr 1fr 1fr 1.2fr; }
+}
+
+@media (max-width: 900px) {
+  .linha.semAcoes {
+    grid-template-areas:
+      "desc  desc"
+      "cat   valor"
+      "data  tipo";
+  }
+}

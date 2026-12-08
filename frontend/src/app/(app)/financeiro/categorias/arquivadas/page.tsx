@@ -12,7 +12,7 @@ import { EstadoErro } from '@/components/common/EstadoErro/EstadoErro'
 import { Skeleton } from '@/components/common/Skeleton/Skeleton'
 import { AcessoRestrito } from '@/components/common/AcessoRestrito/AcessoRestrito'
 import { useAuthStore } from '@/store/authStore'
-import { podeVerFinanceiro } from '@/lib/permissoes'
+import { podeGerenciarFinanceiro, podeVerFinanceiro } from '@/lib/permissoes'
 import { rotuloTipoCategoria, varianteTipoCategoria } from '@/lib/formats/financeiro/categoriaFormat'
 import type { CategoriaResponse } from '@/types/financeiro/categoria.type'
 import styles from './arquivadas.module.css'
@@ -28,6 +28,7 @@ export default function CategoriasArquivadasPage() {
   const role = useAuthStore((s) => s.role)
   const capacidadesExtras = useAuthStore((s) => s.capacidadesExtras)
   const autorizado = podeVerFinanceiro(role, capacidadesExtras)
+  const podeGerenciar = podeGerenciarFinanceiro(role, capacidadesExtras)
   const { restaurar, isLoading: restaurando } = useRestaurarCategoria()
   const [excluindo, setExcluindo] = useState<CategoriaResponse | null>(null)
 
@@ -65,27 +66,29 @@ export default function CategoriasArquivadasPage() {
                 <p className={styles.detalhe}>{rotuloTipoCategoria(c.tipo)}</p>
               </div>
             </div>
-            <div className={styles.acoes}>
-              <button
-                className={styles.botaoRestaurar}
-                disabled={restaurando}
-                onClick={() => restaurar(c.id, c.nome)}
-              >
-                <RotateCcw size={14} /> Restaurar
-              </button>
-              {c.temVinculo ? (
-                <BadgeBloqueada categoriaId={c.id} />
-              ) : (
-                <button className={styles.botaoExcluir} onClick={() => setExcluindo(c)}>
-                  <Trash2 size={14} /> Excluir definitivamente
+            {podeGerenciar && (
+              <div className={styles.acoes}>
+                <button
+                  className={styles.botaoRestaurar}
+                  disabled={restaurando}
+                  onClick={() => restaurar(c.id, c.nome)}
+                >
+                  <RotateCcw size={14} /> Restaurar
                 </button>
-              )}
-            </div>
+                {c.temVinculo ? (
+                  <BadgeBloqueada categoriaId={c.id} />
+                ) : (
+                  <button className={styles.botaoExcluir} onClick={() => setExcluindo(c)}>
+                    <Trash2 size={14} /> Excluir definitivamente
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         ))}
       </div>
 
-      {excluindo && (
+      {podeGerenciar && excluindo && (
         <ModalExcluirDefinitivo categoria={excluindo} onClose={() => setExcluindo(null)} />
       )}
     </>

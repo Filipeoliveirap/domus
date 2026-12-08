@@ -23,7 +23,8 @@ public record IgrejaDetalheDTO(
         String atualizadoPorNome,
         LocalDateTime exclusaoAgendadaEm,
         Integer diasRestantes,
-        RotulosDTO rotulos) {
+        RotulosDTO rotulos,
+        boolean consultaFinanceiraParaTodos) {
 
     public static IgrejaDetalheDTO from(Igreja igreja, String atualizadoPorNome) {
         var e = igreja.getEndereco();
@@ -52,6 +53,7 @@ public record IgrejaDetalheDTO(
                 atualizadoPorNome,
                 igreja.getExclusaoAgendadaEm(),
                 diasRestantes,
-                RotulosDTO.from(igreja));
+                RotulosDTO.from(igreja),
+                igreja.isConsultaFinanceiraParaTodos());
     }
 }

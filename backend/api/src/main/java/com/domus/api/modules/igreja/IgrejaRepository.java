@@ -20,9 +20,35 @@ public interface IgrejaRepository extends JpaRepository<Igreja, UUID> {
 
     Page<Igreja> findByNomeContainingIgnoreCaseOrCnpjContaining(String nome, String cnpj, org.springframework.data.domain.Pageable pageable);
 
+    @Query("""
+        SELECT i FROM Igreja i
+        WHERE (:busca IS NULL OR :busca = ''
+               OR LOWER(i.nome) LIKE LOWER(CONCAT('%', :busca, '%'))
+               OR i.cnpj LIKE CONCAT('%', :busca, '%'))
+          AND (:statusTenant IS NULL OR i.statusTenant = :statusTenant)
+          AND (:plano IS NULL OR i.plano = :plano)
+        ORDER BY i.createdAt DESC
+    """)
+    Page<Igreja> buscarTenantsComFiltros(
+            @Param("busca") String busca,
+            @Param("statusTenant") StatusTenant statusTenant,
+            @Param("plano") PlanoAssinatura plano,
+            Pageable pageable);
+
     long countByStatusTenant(StatusTenant statusTenant);
 
     long countByStatusAssinatura(StatusAssinatura statusAssinatura);
+
+    List<Igreja> findByStatusTenantAndStatusAssinaturaAndIgrejaMaeIsNull(StatusTenant statusTenant, StatusAssinatura statusAssinatura);
+
+    @Query("""
+        SELECT i.id, i.nome, i.plano, COUNT(p.id)
+        FROM Igreja i
+        LEFT JOIN Pessoa p ON p.igreja.id = i.id
+        WHERE i.statusTenant = com.domus.api.modules.igreja.StatusTenant.ATIVO
+        GROUP BY i.id, i.nome, i.plano
+    """)
+    List<Object[]> buscarContagemPessoasPorIgrejaAtiva();
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT i FROM Igreja i WHERE i.id = :id")

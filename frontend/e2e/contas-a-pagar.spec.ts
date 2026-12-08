@@ -1,4 +1,8 @@
-import { test, expect } from '@playwright/test'
+import { test as base, expect } from '@playwright/test'
+
+const test = base.extend<{ consultaFinanceira: boolean }>({
+  consultaFinanceira: [false, { option: true }],
+})
 
 const MOCK_RESUMO = {
   venceHoje: '150.00',
@@ -58,6 +62,7 @@ const MOCK_CONTA_PARCIAL = {
   diasParaVencimento: -5,
   atrasada: true,
   status: 'PARCIAL',
+  anexoId: 'anexo-uuid-999',
   podeReceberPagamento: true,
   divergeDaSerie: false,
   criadoPorNome: 'Admin Maria',
@@ -75,7 +80,7 @@ const MOCK_CONTA_PARCIAL = {
 }
 
 test.describe('Contas a Pagar — E2E', () => {
-  test.beforeEach(async ({ page }) => {
+  test.beforeEach(async ({ page, consultaFinanceira }) => {
     await page.addInitScript(() => {
       localStorage.setItem('domus_boas_vindas_vistas', 'true')
     })
@@ -95,14 +100,14 @@ test.describe('Contas a Pagar — E2E', () => {
           body: JSON.stringify({
             id: 'usr-e2e',
             nome: 'Admin E2E',
-            role: 'ADMIN_IGREJA',
+            role: consultaFinanceira ? 'ACESSO_COMUM' : 'ADMIN_IGREJA',
             igrejaId: 'ig-e2e',
             igrejaNome: 'Igreja E2E',
             fotoId: null,
             cargo: 'Pastor',
             igrejaSigla: 'IE2E',
             igrejaLogoId: null,
-            capacidadesExtras: [],
+            capacidadesExtras: consultaFinanceira ? ['FINANCEIRO_LEITURA'] : [],
             precisaAceitarTermos: false,
             termosAceitosEm: '2026-01-01T00:00:00Z',
             rotulos: null,
@@ -141,7 +146,7 @@ test.describe('Contas a Pagar — E2E', () => {
         await route.fulfill({
           status: 200,
           contentType: 'application/json',
-          body: JSON.stringify(MOCK_CONTA),
+          body: JSON.stringify(url.endsWith(MOCK_CONTA_PARCIAL.id) ? MOCK_CONTA_PARCIAL : MOCK_CONTA),
         })
       } else if (url.includes('/contas-a-pagar') && method === 'GET' && !url.includes('/pagamentos') && !url.includes('/dar-baixa-restante')) {
         await route.fulfill({
@@ -198,6 +203,35 @@ test.describe('Contas a Pagar — E2E', () => {
       } else {
         await route.continue()
       }
+    })
+  })
+
+  test.describe('consulta financeira', () => {
+    test.use({ consultaFinanceira: true })
+
+    test('abre conta e comprovante com ações de escrita ocultas', async ({ page }, testInfo) => {
+      if (testInfo.project.name === 'webkit') {
+        await page.setViewportSize({ width: 390, height: 844 })
+      }
+      await page.goto('/financeiro/contas-a-pagar')
+
+      await expect(page.getByRole('heading', { name: 'Contas a Pagar' })).toBeVisible()
+      const conta = page.getByText(MOCK_CONTA_PARCIAL.descricao, { exact: true }).filter({ visible: true })
+      await expect(conta).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Nova conta' })).toHaveCount(0)
+      await expect(page.getByRole('button', { name: 'Registrar pagamento' })).toHaveCount(0)
+      await expect(page.getByRole('button', { name: 'Baixar restante' })).toHaveCount(0)
+      await expect(page.getByRole('button', { name: /editar|excluir/i })).toHaveCount(0)
+
+      await conta.click()
+      const detalhes = page.getByRole('dialog', { name: /detalhes da conta/i })
+      await expect(detalhes).toBeVisible()
+      await expect(detalhes.getByText('Histórico de pagamentos (1)')).toBeVisible()
+      await expect(detalhes.getByRole('link', { name: 'Visualizar anexo' }))
+        .toHaveAttribute('href', `/api/anexos/${MOCK_CONTA_PARCIAL.anexoId}`)
+      await expect(detalhes.getByRole('button', { name: /editar|excluir|registrar pagamento|baixar restante/i }))
+        .toHaveCount(0)
+      await page.screenshot({ path: testInfo.outputPath('consulta-financeira.png'), animations: 'disabled' })
     })
   })
 

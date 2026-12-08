@@ -26,16 +26,14 @@ import { formatarMoeda } from '@/lib/formats/financeiro/movimentacaoFormat'
 import { formatarData } from '@/lib/formats/pessoaFormat'
 import { Button } from '@/components/common/button/Button'
 import type { ContaResponse, StatusConta } from '@/types/contas-a-pagar'
+import type { AcoesGerenciamentoConta } from './ContasAPagarItem'
 import styles from './ModalDetalheConta.module.css'
 
 interface Props {
   contaId: string
   contaInicial?: ContaResponse | null
   onClose: () => void
-  onEditar: (conta: ContaResponse) => void
-  onPagar: (conta: ContaResponse) => void
-  onBaixarRestante: (conta: ContaResponse) => void
-  onExcluir: (conta: ContaResponse) => void
+  acoes?: AcoesGerenciamentoConta
 }
 
 const STATUS_CONFIG: Record<StatusConta, { rotulo: string; classe: string; Icone: typeof Clock }> = {
@@ -48,10 +46,7 @@ export function ModalDetalheConta({
   contaId,
   contaInicial,
   onClose,
-  onEditar,
-  onPagar,
-  onBaixarRestante,
-  onExcluir,
+  acoes,
 }: Props) {
   const { saindo, fechar } = useFecharAnimado(onClose, 260)
   const { data: contaAtualizada } = useConta(contaId)
@@ -112,15 +107,17 @@ export function ModalDetalheConta({
         onMouseDown={(e) => e.stopPropagation()}
       >
         {/* Botão de edição rápida no cabeçalho */}
-        <button
-          type="button"
-          className={styles.btnEditarHeader}
-          onClick={() => { fechar(); onEditar(conta) }}
-          aria-label="Editar conta"
-          title="Editar conta"
-        >
-          <Pencil size={17} />
-        </button>
+        {acoes && (
+          <button
+            type="button"
+            className={styles.btnEditarHeader}
+            onClick={() => { fechar(); acoes.editar(conta) }}
+            aria-label="Editar conta"
+            title="Editar conta"
+          >
+            <Pencil size={17} />
+          </button>
+        )}
 
         {/* Botão de fechar */}
         <button
@@ -346,54 +343,56 @@ export function ModalDetalheConta({
         </div>
 
         {/* Rodapé com Ações */}
-        <footer className={styles.rodape}>
-          <div className={styles.acoesPrimarias}>
-            {conta.podeReceberPagamento && (
-              <Button
-                variant="primary"
-                size="md"
-                onClick={() => { fechar(); onPagar(conta) }}
-                style={{ flex: 1 }}
-              >
-                <Banknote size={16} />
-                Registrar pagamento
-              </Button>
-            )}
+        {acoes && (
+          <footer className={styles.rodape}>
+            <div className={styles.acoesPrimarias}>
+              {conta.podeReceberPagamento && (
+                <Button
+                  variant="primary"
+                  size="md"
+                  onClick={() => { fechar(); acoes.pagar(conta) }}
+                  style={{ flex: 1 }}
+                >
+                  <Banknote size={16} />
+                  Registrar pagamento
+                </Button>
+              )}
 
-            {conta.status === 'PARCIAL' && (
+              {conta.status === 'PARCIAL' && (
+                <Button
+                  variant="secondary"
+                  size="md"
+                  onClick={() => { fechar(); acoes.baixarRestante(conta) }}
+                >
+                  <CheckCircle size={16} />
+                  Baixar restante
+                </Button>
+              )}
+            </div>
+
+            <div className={styles.acoesSecundarias}>
               <Button
                 variant="secondary"
-                size="md"
-                onClick={() => { fechar(); onBaixarRestante(conta) }}
+                size="sm"
+                onClick={() => { fechar(); acoes.editar(conta) }}
+                style={{ flex: 1 }}
               >
-                <CheckCircle size={16} />
-                Baixar restante
+                <Pencil size={14} />
+                Editar conta
               </Button>
-            )}
-          </div>
 
-          <div className={styles.acoesSecundarias}>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => { fechar(); onEditar(conta) }}
-              style={{ flex: 1 }}
-            >
-              <Pencil size={14} />
-              Editar conta
-            </Button>
-
-            <Button
-              variant="danger"
-              size="sm"
-              onClick={() => { fechar(); onExcluir(conta) }}
-              style={{ flex: 1 }}
-            >
-              <Trash2 size={14} />
-              Excluir
-            </Button>
-          </div>
-        </footer>
+              <Button
+                variant="danger"
+                size="sm"
+                onClick={() => { fechar(); acoes.excluir(conta) }}
+                style={{ flex: 1 }}
+              >
+                <Trash2 size={14} />
+                Excluir
+              </Button>
+            </div>
+          </footer>
+        )}
       </aside>
     </div>
   )

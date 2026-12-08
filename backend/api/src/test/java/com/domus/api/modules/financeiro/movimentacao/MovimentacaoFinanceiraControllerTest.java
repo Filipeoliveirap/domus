@@ -9,6 +9,7 @@ import com.domus.api.modules.igreja.IgrejaRepository;
 import com.domus.api.modules.pessoa.Pessoa;
 import com.domus.api.modules.pessoa.PessoaRepository;
 import com.domus.api.modules.pessoa.Vinculo;
+import com.domus.api.modules.usuario.CapacidadeUsuario;
 import com.domus.api.modules.usuario.Role;
 import com.domus.api.modules.usuario.RoleRepository;
 import com.domus.api.modules.usuario.Usuario;
@@ -155,6 +156,24 @@ class MovimentacaoFinanceiraControllerTest implements PostgresTestContainerSuppo
 
         mockMvc.perform(auth.autenticado(get("/movimentacoes/{id}", mDeOutraIgreja.getId()), admin))
                 .andExpect(status().isNotFound());
+
+        Usuario leitor = usuarioComRole("ACESSO_COMUM");
+        concederCapacidade(leitor, CapacidadeUsuario.FINANCEIRO_LEITURA.name());
+        mockMvc.perform(auth.autenticado(get("/movimentacoes/{id}", mDeOutraIgreja.getId()), leitor))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void acessoComumComConsultaPodeLerMasNaoCadastrar() throws Exception {
+        Usuario leitor = usuarioComRole("ACESSO_COMUM");
+        concederCapacidade(leitor, CapacidadeUsuario.FINANCEIRO_LEITURA.name());
+
+        mockMvc.perform(auth.autenticado(get("/movimentacoes"), leitor))
+                .andExpect(status().isOk());
+        mockMvc.perform(auth.autenticado(
+                        post("/movimentacoes").contentType(MediaType.APPLICATION_JSON).content(corpoMinimo()),
+                        leitor))
+                .andExpect(status().isForbidden());
     }
 
     @Test

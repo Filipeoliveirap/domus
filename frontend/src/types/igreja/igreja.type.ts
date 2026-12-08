@@ -19,6 +19,7 @@ export interface IgrejaDetalhe {
   exclusaoAgendadaEm: string | null
   diasRestantes: number | null
   rotulos: RotulosCustomizados
+  consultaFinanceiraParaTodos: boolean
 }
 
 export type Genero = 'MASCULINO' | 'FEMININO'

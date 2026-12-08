@@ -33,7 +33,7 @@ import styles from './ContasAPagarPage.module.css'
 
 type TabId = 'pendentes' | 'todas'
 
-export function ContasAPagarPage() {
+export function ContasAPagarPage({ podeGerenciar }: { podeGerenciar: boolean }) {
   const [tab, setTab] = useState<TabId>('pendentes')
   const [page, setPage] = useState(0)
   const [filtros, setFiltros] = useState<ListarContasFiltros>({})
@@ -152,14 +152,16 @@ export function ContasAPagarPage() {
       {/* Header */}
       <div className={styles.header}>
         <h1 className={styles.titulo}>Contas a Pagar</h1>
-        <Button
-          variant="primary"
-          size="md"
-          onClick={() => { setContaSelecionada(null); setModalFormAberto(true) }}
-        >
-          <Plus size={16} />
-          Nova conta
-        </Button>
+        {podeGerenciar && (
+          <Button
+            variant="primary"
+            size="md"
+            onClick={() => { setContaSelecionada(null); setModalFormAberto(true) }}
+          >
+            <Plus size={16} />
+            Nova conta
+          </Button>
+        )}
       </div>
 
       {/* Resumo */}
@@ -194,10 +196,12 @@ export function ContasAPagarPage() {
         carregando={carregandoContas}
         destaqueId={destaqueId}
         onVerDetalhe={setContaDetalhe}
-        onEditar={abrirEditar}
-        onExcluir={abrirExcluir}
-        onPagar={abrirPagar}
-        onBaixarRestante={abrirBaixarRestante}
+        acoes={podeGerenciar ? {
+          editar: abrirEditar,
+          excluir: abrirExcluir,
+          pagar: abrirPagar,
+          baixarRestante: abrirBaixarRestante,
+        } : undefined}
         onPageChange={setPage}
       />
 
@@ -207,27 +211,17 @@ export function ContasAPagarPage() {
           contaId={contaDetalhe.id}
           contaInicial={contaDetalhe}
           onClose={() => setContaDetalhe(null)}
-          onEditar={(c) => {
-            setContaDetalhe(null)
-            abrirEditar(c)
-          }}
-          onPagar={(c) => {
-            setContaDetalhe(null)
-            abrirPagar(c)
-          }}
-          onBaixarRestante={(c) => {
-            setContaDetalhe(null)
-            abrirBaixarRestante(c)
-          }}
-          onExcluir={(c) => {
-            setContaDetalhe(null)
-            abrirExcluir(c)
-          }}
+          acoes={podeGerenciar ? {
+            editar: (conta) => { setContaDetalhe(null); abrirEditar(conta) },
+            pagar: (conta) => { setContaDetalhe(null); abrirPagar(conta) },
+            baixarRestante: (conta) => { setContaDetalhe(null); abrirBaixarRestante(conta) },
+            excluir: (conta) => { setContaDetalhe(null); abrirExcluir(conta) },
+          } : undefined}
         />
       )}
 
       {/* Modal: formulário de conta (renderizado condicionalmente para evitar congelamento de tela) */}
-      {modalFormAberto && (
+      {podeGerenciar && modalFormAberto && (
         <ModalContaForm
           conta={contaSelecionada}
           onClose={() => { setModalFormAberto(false); setContaSelecionada(null) }}
@@ -236,7 +230,7 @@ export function ContasAPagarPage() {
       )}
 
       {/* Modal: pagamento */}
-      {modalPagAberto && contaSelecionada && (
+      {podeGerenciar && modalPagAberto && contaSelecionada && (
         <ModalPagamento
           conta={contaSelecionada}
           onClose={() => { setModalPagAberto(false); setContaSelecionada(null) }}
@@ -245,7 +239,7 @@ export function ContasAPagarPage() {
       )}
 
       {/* Modal: escopo (série) */}
-      {modalEscopoAberto && (
+      {podeGerenciar && modalEscopoAberto && (
         <ModalEscopo
           titulo={acaoEscopo === 'excluir' ? 'Excluir conta recorrente?' : 'Editar conta recorrente?'}
           acao={acaoEscopo}
@@ -265,7 +259,7 @@ export function ContasAPagarPage() {
       )}
 
       {/* Confirmar exclusão */}
-      {confirmarAberto && (
+      {podeGerenciar && confirmarAberto && (
         <ModalConfirmacao
           titulo="Excluir conta?"
           mensagem={`Tem certeza que deseja excluir "${contaSelecionada?.descricao || 'esta conta'}"? Esta ação não pode ser desfeita.`}

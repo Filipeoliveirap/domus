@@ -31,11 +31,19 @@ public class ContaAPagarController {
     private final ContaAPagarService service;
     private final UsuarioAutenticado usuarioAutenticado;
 
-    private void exigirFinanceiro() {
+    private void exigirConsultaFinanceira() {
         if (!Permissoes.podeVerFinanceiro(usuarioAutenticado.getRole(),
                 usuarioAutenticado.getCapacidadesExtras())) {
             throw new AccessDeniedException(
-                    "Só um administrador ou tesoureiro pode acessar contas a pagar.");
+                    "Você não tem permissão para consultar o financeiro.");
+        }
+    }
+
+    private void exigirGestaoFinanceira() {
+        if (!Permissoes.podeGerenciarFinanceiro(usuarioAutenticado.getRole(),
+                usuarioAutenticado.getCapacidadesExtras())) {
+            throw new AccessDeniedException(
+                    "Você não tem permissão para alterar o financeiro.");
         }
     }
 
@@ -51,7 +59,7 @@ public class ContaAPagarController {
             @RequestParam(required = false) Integer mes,
             @RequestParam(required = false) Integer ano,
             org.springframework.data.domain.Pageable pageable) {
-        exigirFinanceiro();
+        exigirConsultaFinanceira();
         UUID igrejaId = usuarioAutenticado.getIgrejaId();
         String termo = q;
         if (termo == null || termo.isBlank()) termo = beneficiario;
@@ -61,14 +69,14 @@ public class ContaAPagarController {
 
     @GetMapping("/{id}")
     public ContaResponse buscar(@PathVariable UUID id) {
-        exigirFinanceiro();
+        exigirConsultaFinanceira();
         UUID igrejaId = usuarioAutenticado.getIgrejaId();
         return service.buscar(id, igrejaId);
     }
 
     @GetMapping({"/series/{id}/projecao", "/{id}/serie/projecao"})
     public List<ProjecaoItem> projetarSerie(@PathVariable UUID id) {
-        exigirFinanceiro();
+        exigirConsultaFinanceira();
         UUID igrejaId = usuarioAutenticado.getIgrejaId();
         return service.projetarSerie(id, igrejaId);
     }
@@ -78,7 +86,7 @@ public class ContaAPagarController {
             @RequestParam(required = false) String mesReferencia,
             @RequestParam(required = false) Integer mes,
             @RequestParam(required = false) Integer ano) {
-        exigirFinanceiro();
+        exigirConsultaFinanceira();
         UUID igrejaId = usuarioAutenticado.getIgrejaId();
         if (mesReferencia != null && !mesReferencia.isBlank()) {
             try {
@@ -97,7 +105,7 @@ public class ContaAPagarController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ContaResponse criar(@Valid @RequestBody ContaRequest dto) {
-        exigirFinanceiro();
+        exigirGestaoFinanceira();
         UUID igrejaId = usuarioAutenticado.getIgrejaId();
         UUID usuarioId = usuarioAutenticado.getUsuarioId();
         return service.criar(dto, igrejaId, usuarioId);
@@ -109,7 +117,7 @@ public class ContaAPagarController {
     public ContaResponse editarCompleto(@PathVariable UUID id,
                                          @RequestParam(defaultValue = "ESTA") EscopoEdicaoSerie escopo,
                                          @Valid @RequestBody ContaRequest dto) {
-        exigirFinanceiro();
+        exigirGestaoFinanceira();
         UUID igrejaId = usuarioAutenticado.getIgrejaId();
         UUID usuarioId = usuarioAutenticado.getUsuarioId();
         return service.editar(id, dto, escopo, igrejaId, usuarioId);
@@ -121,7 +129,7 @@ public class ContaAPagarController {
     public ContaResponse editarParcial(@PathVariable UUID id,
                                         @RequestParam(defaultValue = "ESTA") EscopoEdicaoSerie escopo,
                                         @Valid @RequestBody(required = false) ContaPatchRequest dto) {
-        exigirFinanceiro();
+        exigirGestaoFinanceira();
         UUID igrejaId = usuarioAutenticado.getIgrejaId();
         UUID usuarioId = usuarioAutenticado.getUsuarioId();
         return service.editar(id, dto, escopo, igrejaId, usuarioId);
@@ -133,7 +141,7 @@ public class ContaAPagarController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void excluir(@PathVariable UUID id,
                         @RequestParam(defaultValue = "ESTA") EscopoEdicaoSerie escopo) {
-        exigirFinanceiro();
+        exigirGestaoFinanceira();
         UUID igrejaId = usuarioAutenticado.getIgrejaId();
         UUID usuarioId = usuarioAutenticado.getUsuarioId();
         service.excluir(id, escopo, igrejaId, usuarioId);
@@ -145,7 +153,7 @@ public class ContaAPagarController {
     @ResponseStatus(HttpStatus.CREATED)
     public ContaResponse pagar(@PathVariable UUID id,
                                @Valid @RequestBody PagamentoRequest dto) {
-        exigirFinanceiro();
+        exigirGestaoFinanceira();
         UUID igrejaId = usuarioAutenticado.getIgrejaId();
         UUID usuarioId = usuarioAutenticado.getUsuarioId();
         return service.pagar(id, dto, igrejaId, usuarioId);
@@ -155,7 +163,7 @@ public class ContaAPagarController {
 
     @PostMapping("/{id}/dar-baixa-restante")
     public ContaResponse darBaixaRestante(@PathVariable UUID id) {
-        exigirFinanceiro();
+        exigirGestaoFinanceira();
         UUID igrejaId = usuarioAutenticado.getIgrejaId();
         UUID usuarioId = usuarioAutenticado.getUsuarioId();
         return service.darBaixaRestante(id, igrejaId, usuarioId);
@@ -165,7 +173,7 @@ public class ContaAPagarController {
 
     @PostMapping("/pagamentos/{pagamentoId}/estorno")
     public PagamentoResponse estornar(@PathVariable UUID pagamentoId) {
-        exigirFinanceiro();
+        exigirGestaoFinanceira();
         UUID igrejaId = usuarioAutenticado.getIgrejaId();
         UUID usuarioId = usuarioAutenticado.getUsuarioId();
         return service.estornar(pagamentoId, igrejaId, usuarioId);
@@ -178,7 +186,7 @@ public class ContaAPagarController {
     public AnexoUploadResponse uploadAnexo(
             @PathVariable UUID contaId,
             @RequestParam("arquivo") MultipartFile arquivo) {
-        exigirFinanceiro();
+        exigirGestaoFinanceira();
         UUID igrejaId = usuarioAutenticado.getIgrejaId();
         return service.anexarAnexo(contaId, arquivo, igrejaId);
     }
@@ -189,7 +197,7 @@ public class ContaAPagarController {
                             @RequestParam(value = "download", defaultValue = "false") boolean download,
                             HttpServletResponse response)
             throws IOException {
-        exigirFinanceiro();
+        exigirConsultaFinanceira();
         UUID igrejaId = usuarioAutenticado.getIgrejaId();
         byte[] bytes = service.lerAnexo(anexoId, contaId, igrejaId);
         AnexoUploadResponse anexo = service.buscarAnexoMeta(anexoId, contaId, igrejaId);
@@ -204,7 +212,7 @@ public class ContaAPagarController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void removerAnexo(@PathVariable UUID contaId,
                               @PathVariable UUID anexoId) {
-        exigirFinanceiro();
+        exigirGestaoFinanceira();
         UUID igrejaId = usuarioAutenticado.getIgrejaId();
         service.removerAnexo(anexoId, contaId, igrejaId);
     }

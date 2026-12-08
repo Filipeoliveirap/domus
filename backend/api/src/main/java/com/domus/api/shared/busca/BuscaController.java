@@ -36,12 +36,12 @@ public class BuscaController {
         if (!Permissoes.podeVerFinanceiro(usuarioAutenticado.getRole(),
                 usuarioAutenticado.getCapacidadesExtras())) {
             throw new AccessDeniedException(
-                    "Só um administrador ou tesoureiro pode acessar o financeiro.");
+                    "Você não tem permissão para consultar o financeiro.");
         }
     }
 
     private void exigirUsuarios() {
-        if (!Permissoes.podeVerUsuariosEFinanceiroNaBuscaGlobal(usuarioAutenticado.getRole(),
+        if (!Permissoes.podeVerUsuariosNaBuscaGlobal(usuarioAutenticado.getRole(),
                 usuarioAutenticado.getCapacidadesExtras())) {
             throw new AccessDeniedException(
                     "Só um administrador ou tesoureiro pode buscar usuários.");

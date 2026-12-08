@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Landmark, Info, ShieldCheck, Save, RotateCcw, AlertTriangle } from 'lucide-react'
-import { useMinhaIgreja, useAtualizarIgreja, useAtualizarLogoIgreja } from '@/hooks/igreja/useMinhaIgreja'
+import { useMinhaIgreja, useAtualizarIgreja, useAtualizarLogoIgreja, useAtualizarConsultaFinanceira } from '@/hooks/igreja/useMinhaIgreja'
 import { useBuscaCep } from '@/hooks/pessoa/useBuscaCep'
 import { UploadFoto } from '@/components/common/UploadFoto/UploadFoto'
 import { SelectMenu } from '@/components/common/SelectMenu/SelectMenu'
@@ -63,6 +63,7 @@ export default function DadosDaIgrejaPage() {
   const { data: igreja, isLoading } = useMinhaIgreja()
   const atualizar = useAtualizarIgreja()
   const atualizarLogo = useAtualizarLogoIgreja()
+  const atualizarConsultaFinanceira = useAtualizarConsultaFinanceira()
   const { buscar: buscarCep, carregando: buscandoCep } = useBuscaCep()
 
   // O callback do OAuth do Mercado Pago (ContaPagamentoController.callback) redireciona pra
@@ -341,6 +342,25 @@ export default function DadosDaIgrejaPage() {
       </div>
 
       <SecaoNomenclatura rotulosAtuais={igreja.rotulos} />
+
+      {role === 'ADMIN_IGREJA' && (
+        <section className={styles.cartao} aria-labelledby="consulta-financeira-titulo">
+          <h2 id="consulta-financeira-titulo" className={styles.subtituloSecao}>Consulta financeira</h2>
+          <p id="consulta-financeira-ajuda" className={styles.consultaFinanceiraAjuda}>
+            Libera a consulta aos lançamentos, relatórios e comprovantes para todos os usuários desta igreja.
+          </p>
+          <label className={styles.consultaFinanceiraOpcao}>
+            <input
+              type="checkbox"
+              checked={igreja.consultaFinanceiraParaTodos ?? false}
+              onChange={(event) => atualizarConsultaFinanceira.mutate(event.target.checked)}
+              disabled={atualizarConsultaFinanceira.isPending}
+              aria-describedby="consulta-financeira-ajuda"
+            />
+            <span>Permitir consulta financeira para todos da igreja</span>
+          </label>
+        </section>
+      )}
 
       <SecaoRecebimentos />
 

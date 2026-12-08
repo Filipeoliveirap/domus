@@ -36,6 +36,9 @@ public class Igreja {
     @Column(name = "telefone", length = 50)
     private String telefoneContato;
 
+    @Column(name = "consulta_financeira_para_todos", nullable = false)
+    private boolean consultaFinanceiraParaTodos;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status_tenant", length = 20, nullable = false)
     @Builder.Default

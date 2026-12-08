@@ -11,7 +11,7 @@ import { useAuthStore } from '@/store/authStore'
 import { useRotulos } from '@/lib/rotulos/useRotulos'
 import axios from 'axios'
 import type { ApiError } from '@/types/api.types'
-import { UsuarioResponse, Role } from '@/types/usuario.types'
+import type { CapacidadeUsuario, UsuarioResponse, Role } from '@/types/usuario.types'
 import styles from './ModalPermissaoUsuario.module.css'
 
 const roleOptions = [
@@ -30,6 +30,7 @@ export function ModalPermissaoUsuario({ usuario, onClose }: { usuario: UsuarioRe
   const [roleSelecionada, setRoleSelecionada] = useState<Role>(usuario.role as Role)
   const [secretario, setSecretario] = useState(capacidadesIniciais.includes('SECRETARIO'))
   const [tesoureiro, setTesoureiro] = useState(capacidadesIniciais.includes('TESOUREIRO'))
+  const [consultaFinanceira, setConsultaFinanceira] = useState(capacidadesIniciais.includes('FINANCEIRO_LEITURA'))
   const [erroGeral, setErroGeral] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const { saindo, fechar } = useFecharAnimado(onClose, 240)
@@ -49,6 +50,7 @@ export function ModalPermissaoUsuario({ usuario, onClose }: { usuario: UsuarioRe
   const roleMudou = roleSelecionada !== usuario.role
   const capacidadesMudaram = secretario !== capacidadesIniciais.includes('SECRETARIO')
     || tesoureiro !== capacidadesIniciais.includes('TESOUREIRO')
+    || consultaFinanceira !== capacidadesIniciais.includes('FINANCEIRO_LEITURA')
   const semMudanca = !roleMudou && !capacidadesMudaram
 
   async function salvar() {
@@ -62,13 +64,15 @@ export function ModalPermissaoUsuario({ usuario, onClose }: { usuario: UsuarioRe
       }
 
       if (capacidadesMudaram) {
-        const salvarCap = async (cap: string, ativo: boolean) => {
+        const salvarCap = async (cap: CapacidadeUsuario, ativo: boolean) => {
+          if (ativo === capacidadesIniciais.includes(cap)) return
           if (ativo) await usuarioService.concederCapacidade(usuario.id, cap)
           else await usuarioService.revogarCapacidade(usuario.id, cap)
         }
         await Promise.all([
           salvarCap('SECRETARIO', secretario),
           salvarCap('TESOUREIRO', tesoureiro),
+          salvarCap('FINANCEIRO_LEITURA', consultaFinanceira),
         ])
       }
 
@@ -142,7 +146,15 @@ export function ModalPermissaoUsuario({ usuario, onClose }: { usuario: UsuarioRe
                   onChange={e => setTesoureiro(e.target.checked)} />
                 <span className={styles.capTexto}>
                   <span className={styles.capTitulo}>Tesoureiro</span>
-                  <span className={styles.capDesc}>Acesso ao financeiro</span>
+                  <span className={styles.capDesc}>Consulta e gerencia o financeiro</span>
+                </span>
+              </label>
+              <label className={styles.capCard}>
+                <input type="checkbox" className={styles.capCheck} checked={consultaFinanceira}
+                  onChange={e => setConsultaFinanceira(e.target.checked)} />
+                <span className={styles.capTexto}>
+                  <span className={styles.capTitulo}>Financeiro — somente leitura</span>
+                  <span className={styles.capDesc}>Consulta lançamentos, relatórios e comprovantes</span>
                 </span>
               </label>
             </div>

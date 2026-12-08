@@ -38,7 +38,7 @@ class AuthServiceSessaoDeTermosTest {
         when(usuarioRepository.findSessaoById(usuarioId)).thenReturn(Optional.of(
                 new SessaoDTO(usuarioId, "Fulano", "ADMIN_IGREJA",
                         UUID.randomUUID(), "Igreja X", null, null, null, null)));
-        when(capacidadeRepository.findByUsuarioId(usuarioId)).thenReturn(List.of());
+        when(capacidadeRepository.buscarCapacidadesEfetivas(usuarioId)).thenReturn(List.of());
         when(termoAceiteService.precisaAceitar(usuarioId)).thenReturn(true);
         LocalDateTime ultimo = LocalDateTime.now();
         when(termoAceiteService.dataUltimoAceite(usuarioId)).thenReturn(ultimo);
@@ -54,7 +54,7 @@ class AuthServiceSessaoDeTermosTest {
         when(usuarioRepository.findSessaoById(usuarioId)).thenReturn(Optional.of(
                 new SessaoDTO(usuarioId, "Fulano", "ADMIN_IGREJA",
                         UUID.randomUUID(), "Igreja X", null, null, null, null)));
-        when(capacidadeRepository.findByUsuarioId(usuarioId)).thenReturn(List.of());
+        when(capacidadeRepository.buscarCapacidadesEfetivas(usuarioId)).thenReturn(List.of());
         when(termoAceiteService.precisaAceitar(usuarioId)).thenReturn(false);
         when(termoAceiteService.dataUltimoAceite(usuarioId)).thenReturn(LocalDateTime.now());
 

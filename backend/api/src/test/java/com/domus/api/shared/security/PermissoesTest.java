@@ -64,10 +64,26 @@ class PermissoesTest {
     }
 
     @Test
-    void tesoureiroEstendeUsuariosEFinanceiroNaBuscaGlobal() {
-        assertThat(Permissoes.podeVerUsuariosEFinanceiroNaBuscaGlobal("ACESSO_COMUM", Set.of("TESOUREIRO"))).isTrue();
-        assertThat(Permissoes.podeVerUsuariosEFinanceiroNaBuscaGlobal("ACESSO_COMUM", Set.of())).isFalse();
-        assertThat(Permissoes.podeVerUsuariosEFinanceiroNaBuscaGlobal("ADMIN_IGREJA", Set.of())).isTrue();
+    void tesoureiroEstendeUsuariosNaBuscaGlobal() {
+        assertThat(Permissoes.podeVerUsuariosNaBuscaGlobal("ACESSO_COMUM", Set.of("TESOUREIRO"))).isTrue();
+        assertThat(Permissoes.podeVerUsuariosNaBuscaGlobal("ACESSO_COMUM", Set.of())).isFalse();
+        assertThat(Permissoes.podeVerUsuariosNaBuscaGlobal("ADMIN_IGREJA", Set.of())).isTrue();
+    }
+
+    @Test
+    void financeiroLeituraPermiteConsultarSemGerenciarOuBuscarUsuarios() {
+        var capacidades = Set.of("FINANCEIRO_LEITURA", "SECRETARIO");
+
+        assertThat(Permissoes.podeVerFinanceiro("ACESSO_COMUM", capacidades)).isTrue();
+        assertThat(Permissoes.podeGerenciarFinanceiro("ACESSO_COMUM", capacidades)).isFalse();
+        assertThat(Permissoes.podeVerUsuariosNaBuscaGlobal("ACESSO_COMUM", capacidades)).isFalse();
+        assertThat(Permissoes.podeGerenciarPessoas("ACESSO_COMUM", capacidades)).isTrue();
+    }
+
+    @Test
+    void capacidadeDeLeituraNaoRemoveDireitosDoTesoureiroOuAdministrador() {
+        assertThat(Permissoes.podeGerenciarFinanceiro("LIDER", Set.of("TESOUREIRO", "FINANCEIRO_LEITURA"))).isTrue();
+        assertThat(Permissoes.podeGerenciarFinanceiro("ADMIN_IGREJA", Set.of("FINANCEIRO_LEITURA"))).isTrue();
     }
 
     @Test

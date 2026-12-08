@@ -26,11 +26,19 @@ public class CategoriaFinanceiraController {
     private final CategoriaFinanceiraService service;
     private final UsuarioAutenticado usuarioAutenticado;
 
-    private void exigirFinanceiro() {
+    private void exigirConsultaFinanceira() {
         if (!Permissoes.podeVerFinanceiro(usuarioAutenticado.getRole(),
                 usuarioAutenticado.getCapacidadesExtras())) {
             throw new AccessDeniedException(
-                    "Só um administrador ou tesoureiro pode acessar o financeiro.");
+                    "Você não tem permissão para consultar o financeiro.");
+        }
+    }
+
+    private void exigirGestaoFinanceira() {
+        if (!Permissoes.podeGerenciarFinanceiro(usuarioAutenticado.getRole(),
+                usuarioAutenticado.getCapacidadesExtras())) {
+            throw new AccessDeniedException(
+                    "Você não tem permissão para alterar o financeiro.");
         }
     }
 
@@ -38,7 +46,7 @@ public class CategoriaFinanceiraController {
     public PagedResponse<CategoriaResponse> listar(
             @RequestParam(required = false) @Size(max = 200, message = "Termo de busca muito longo.") String q,
             @PageableDefault(size = 20) Pageable pageable) {
-        exigirFinanceiro();
+        exigirConsultaFinanceira();
         String termo = (q == null || q.isBlank()) ? null : q.trim();
         UUID igrejaId = usuarioAutenticado.getIgrejaId();
         return service.listar(igrejaId, termo, pageable);
@@ -46,7 +54,7 @@ public class CategoriaFinanceiraController {
 
     @GetMapping("/{id}")
     public CategoriaResponse buscar(@PathVariable UUID id) {
-        exigirFinanceiro();
+        exigirConsultaFinanceira();
         UUID igrejaId = usuarioAutenticado.getIgrejaId();
         return service.buscarPorId(id, igrejaId);
     }
@@ -54,14 +62,14 @@ public class CategoriaFinanceiraController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public CategoriaResponse cadastrar(@Valid @RequestBody CategoriaRequestDTO dto) {
-        exigirFinanceiro();
+        exigirGestaoFinanceira();
         UUID igrejaId = usuarioAutenticado.getIgrejaId();
         return service.cadastrar(dto, igrejaId);
     }
 
     @PutMapping("/{id}")
     public CategoriaResponse atualizar(@PathVariable UUID id, @Valid @RequestBody CategoriaRequestDTO dto) {
-        exigirFinanceiro();
+        exigirGestaoFinanceira();
         UUID igrejaId = usuarioAutenticado.getIgrejaId();
         return service.atualizar(id, dto, igrejaId);
     }
@@ -69,28 +77,28 @@ public class CategoriaFinanceiraController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void arquivar(@PathVariable UUID id) {
-        exigirFinanceiro();
+        exigirGestaoFinanceira();
         UUID igrejaId = usuarioAutenticado.getIgrejaId();
         service.arquivar(id, igrejaId);
     }
 
     @GetMapping("/arquivadas")
     public List<CategoriaResponse> arquivadas() {
-        exigirFinanceiro();
+        exigirConsultaFinanceira();
         return service.listarArquivadas(usuarioAutenticado.getIgrejaId());
     }
 
     @PostMapping("/{id}/restaurar")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void restaurar(@PathVariable UUID id) {
-        exigirFinanceiro();
+        exigirGestaoFinanceira();
         service.restaurar(id, usuarioAutenticado.getIgrejaId());
     }
 
     @DeleteMapping("/{id}/definitivo")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void excluirDefinitivo(@PathVariable UUID id) {
-        exigirFinanceiro();
+        exigirGestaoFinanceira();
         service.excluirDefinitivo(id, usuarioAutenticado.getIgrejaId());
     }
 
@@ -98,14 +106,14 @@ public class CategoriaFinanceiraController {
      *  antes de salvar a edição. Não bloqueia nada aqui — é só informação. */
     @GetMapping("/{id}/contagem-movimentacoes")
     public ContagemMovimentacoesResponse contarMovimentacoes(@PathVariable UUID id) {
-        exigirFinanceiro();
+        exigirConsultaFinanceira();
         UUID igrejaId = usuarioAutenticado.getIgrejaId();
         return service.contarMovimentacoes(id, igrejaId);
     }
 
     @GetMapping("/todas")
     public List<CategoriaResponse> listarTodas() {
-        exigirFinanceiro();
+        exigirConsultaFinanceira();
         UUID igrejaId = usuarioAutenticado.getIgrejaId();
         return service.listarTodas(igrejaId);
     }

@@ -3,7 +3,8 @@
 import { useState } from 'react'
 import type { PagedResponse } from '@/types/pagedResponse.type'
 import type { ContaResponse } from '@/types/contas-a-pagar'
-import { ContasAPagarItem } from './ContasAPagarItem'
+import { clsx } from 'clsx'
+import { ContasAPagarItem, type AcoesGerenciamentoConta } from './ContasAPagarItem'
 import styles from './ContasAPagarTabela.module.css'
 
 interface Props {
@@ -11,10 +12,7 @@ interface Props {
   carregando?: boolean
   destaqueId?: string | null
   onVerDetalhe?: (conta: ContaResponse) => void
-  onEditar: (conta: ContaResponse) => void
-  onExcluir: (conta: ContaResponse) => void
-  onPagar: (conta: ContaResponse) => void
-  onBaixarRestante: (conta: ContaResponse) => void
+  acoes?: AcoesGerenciamentoConta
   onPageChange: (page: number) => void
 }
 
@@ -23,10 +21,7 @@ export function ContasAPagarTabela({
   carregando,
   destaqueId,
   onVerDetalhe,
-  onEditar,
-  onExcluir,
-  onPagar,
-  onBaixarRestante,
+  acoes,
   onPageChange,
 }: Props) {
   const [expandedId, setExpandedId] = useState<string | null>(null)
@@ -59,14 +54,14 @@ export function ContasAPagarTabela({
   return (
     <div className={styles.tabelaWrapper}>
       {/* Cabeçalho da tabela (desktop) */}
-      <div className={styles.thead}>
+      <div className={clsx(styles.thead, !acoes && styles.somenteLeitura)}>
         <div className={styles.thStatus} aria-label="Status" />
         <div className={styles.thDesc}>Descrição</div>
         <div className={styles.thCat}>Categoria</div>
         <div className={styles.thValor}>Valor</div>
         <div className={styles.thVen}>Vencimento</div>
         <div className={styles.thSit}>Situação</div>
-        <div className={styles.thAcoes}>Ações</div>
+        {acoes && <div className={styles.thAcoes}>Ações</div>}
       </div>
 
       {/* Items */}
@@ -81,10 +76,7 @@ export function ContasAPagarTabela({
                 conta={conta}
                 destaqueId={destaqueId}
                 onVerDetalhe={onVerDetalhe}
-                onEditar={onEditar}
-                onExcluir={onExcluir}
-                onPagar={onPagar}
-                onBaixarRestante={onBaixarRestante}
+                acoes={acoes}
                 expandedId={expandedId}
                 onToggle={toggleExpand}
               />

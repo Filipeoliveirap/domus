@@ -31,6 +31,10 @@
   cursor: pointer;
 }
 
+.somenteLeitura {
+  grid-template-columns: 32px 1fr 160px 130px 100px 110px;
+}
+
 /* Status badge (canto esquerdo) */
 .statusBadge {
   display: flex;

@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useAuthStore } from '@/store/authStore'
-import { podeVerFinanceiro } from '@/lib/permissoes'
+import { podeGerenciarFinanceiro, podeVerFinanceiro } from '@/lib/permissoes'
 import { AcessoRestrito } from '@/components/common/AcessoRestrito/AcessoRestrito'
 import { useVinculoStatus } from '@/hooks/igreja/useVinculo'
 import { useBalanceteAnual } from '@/hooks/financeiro/balancete/useBalanceteAnual'
@@ -12,7 +12,6 @@ import { BalanceteCardsMes } from './BalanceteCardsMes'
 import { EstadoErro } from '@/components/common/EstadoErro/EstadoErro'
 import { Transicao } from '@/components/common/Transicao/Transicao'
 import { useRotulos } from '@/lib/rotulos/useRotulos'
-import FeatureGuard from '@/components/auth/FeatureGuard'
 import styles from './balancete.module.css'
 import { SkeletonBalancete } from './SkeletonBalancete'
 
@@ -27,11 +26,13 @@ export default function BalanceteAnualPage() {
   const capacidadesExtras = useAuthStore((s) => s.capacidadesExtras)
   const autorizado = podeVerFinanceiro(role, capacidadesExtras)
 
-  const vinculo = useVinculoStatus(autorizado)
-  const ehSede = vinculo.data?.estado === 'MAE'
+  const podeVerCongregacoes = podeGerenciarFinanceiro(role, capacidadesExtras)
+  const vinculo = useVinculoStatus(podeVerCongregacoes)
+  const ehSede = podeVerCongregacoes && vinculo.data?.estado === 'MAE'
+  const abaEfetiva: Aba = ehSede ? aba : 'MINHA_IGREJA'
 
-  const balancetePropria = useBalanceteAnual(ano, !!autorizado && aba === 'MINHA_IGREJA')
-  const balanceteFamilia = useBalanceteFamilia(ano, !!autorizado && ehSede && aba !== 'MINHA_IGREJA')
+  const balancetePropria = useBalanceteAnual(ano, autorizado && abaEfetiva === 'MINHA_IGREJA')
+  const balanceteFamilia = useBalanceteFamilia(ano, autorizado && abaEfetiva !== 'MINHA_IGREJA')
   const { congregacao } = useRotulos()
 
   if (!hidratado) return null
@@ -62,8 +63,8 @@ export default function BalanceteAnualPage() {
         </div>
       )}
 
-      <Transicao key={aba} modo="fade">
-        {aba === 'MINHA_IGREJA' && (
+      <Transicao key={abaEfetiva} modo="fade">
+        {abaEfetiva === 'MINHA_IGREJA' && (
           balancetePropria.isLoading ? (
             <SkeletonBalancete />
           ) : balancetePropria.isError ? (
@@ -80,7 +81,7 @@ export default function BalanceteAnualPage() {
           ) : null
         )}
 
-        {aba === 'CONSOLIDADO' && (
+        {abaEfetiva === 'CONSOLIDADO' && (
           balanceteFamilia.isLoading ? (
             <SkeletonBalancete />
           ) : balanceteFamilia.isError ? (
@@ -97,7 +98,7 @@ export default function BalanceteAnualPage() {
           ) : null
         )}
 
-        {aba === 'POR_CONGREGACAO' && (
+        {abaEfetiva === 'POR_CONGREGACAO' && (
           balanceteFamilia.isLoading ? (
             <SkeletonBalancete />
           ) : balanceteFamilia.isError ? (

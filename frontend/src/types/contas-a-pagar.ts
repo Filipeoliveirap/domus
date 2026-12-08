@@ -105,11 +105,13 @@ export interface ContaResponse {
   valorPago: string
   vencimento: string
   diasParaVencimento: number | null
+  atrasada?: boolean
   status: StatusConta
   competencia?: string
   documentoNumero?: string
+  linhaDigitavel?: string | null
   observacoes?: string
-  anexoId?: string
+  anexoId?: string | null
   anexo?: AnexoUploadResponse
   recorrencia?: RecorrenciaResponse
   podeReceberPagamento: boolean
@@ -128,6 +130,9 @@ export interface ResumoResponse {
   atrasadas: string
   pagasNoMes: string
 }
+
+export type ResumoContasResponse = ResumoResponse
+
 
 // ─── Filtros ───────────────────────────────────────────────────────────────
 

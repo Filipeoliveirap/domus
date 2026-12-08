@@ -25,7 +25,7 @@ import { Transicao } from '@/components/common/Transicao/Transicao'
 import { usePaginaUrl } from '@/hooks/busca/usePaginaUrl'
 import { AcessoRestrito } from '@/components/common/AcessoRestrito/AcessoRestrito'
 import { useAuthStore } from '@/store/authStore'
-import { podeVerFinanceiro } from '@/lib/permissoes'
+import { podeGerenciarFinanceiro, podeVerFinanceiro } from '@/lib/permissoes'
 import { EstadoVazio } from "@/components/common/EstadoVazio/EstadoVazio";
 import { SearchX, Inbox } from 'lucide-react'
 import { SkeletonMovimentacoes } from "./SkeletonMovimentacoes";
@@ -34,23 +34,23 @@ import { EstadoErro } from '@/components/common/EstadoErro/EstadoErro'
 
 const TAMANHO_PAGINA = 15
 
-function CabecalhoTabela() {
+function CabecalhoTabela({ podeGerenciar }: { podeGerenciar: boolean }) {
   return (
-    <div className={styles.tabelaHeader}>
+    <div className={clsx(styles.tabelaHeader, !podeGerenciar && styles.semAcoes)}>
       <span className={styles.colDesc}>DESCRIÇÃO</span>
       <span className={styles.colCat}>CATEGORIA</span>
       <span className={styles.colData}>DATA</span>
       <span className={styles.colTipo}>TIPO</span>
       <span className={styles.colValor}>VALOR</span>
-      <span className={styles.colAcoes}>AÇÕES</span>
+      {podeGerenciar && <span className={styles.colAcoes}>AÇÕES</span>}
     </div>
   )
 }
 
-function PainelCarregando() {
+function PainelCarregando({ podeGerenciar = false }: { podeGerenciar?: boolean }) {
   return (
     <div className={styles.painel}>
-      <CabecalhoTabela />
+      <CabecalhoTabela podeGerenciar={podeGerenciar} />
       <SkeletonMovimentacoes linhas={TAMANHO_PAGINA} />
     </div>
   )
@@ -64,6 +64,7 @@ function MovimentacoesConteudo() {
   const role = useAuthStore((s) => s.role)
   const capacidadesExtras = useAuthStore(s => s.capacidadesExtras)
   const autorizado = podeVerFinanceiro(role, capacidadesExtras)
+  const podeGerenciar = podeGerenciarFinanceiro(role, capacidadesExtras)
 
   const { filtros, setFiltro, setFiltros } = useFiltrosUrl({
     tipo: '',
@@ -185,9 +186,11 @@ function MovimentacoesConteudo() {
           </div>
           <p className={styles.subtitulo}>Entradas e saídas registradas.</p>
         </div>
-        <Link href="/financeiro/movimentacoes/cadastrar" className={styles.botaoPrimario}>
-          Nova movimentação
-        </Link>
+        {podeGerenciar && (
+          <Link href="/financeiro/movimentacoes/cadastrar" className={styles.botaoPrimario}>
+            Nova movimentação
+          </Link>
+        )}
       </header>
 
       {/* Filtros */}
@@ -294,7 +297,7 @@ function MovimentacoesConteudo() {
        >
         {isLoading ? (
           <>
-            <CabecalhoTabela />
+            <CabecalhoTabela podeGerenciar={podeGerenciar} />
             <SkeletonMovimentacoes linhas={TAMANHO_PAGINA} />
           </>
         ) : isError ? (
@@ -310,18 +313,18 @@ function MovimentacoesConteudo() {
             mensagem={
               temFiltro
                 ? 'Nenhuma movimentação corresponde aos filtros aplicados. Tente ajustá-los.'
-                : 'Comece registrando a primeira entrada ou saída.'
+                : podeGerenciar ? 'Comece registrando a primeira entrada ou saída.' : 'As entradas e saídas registradas aparecem aqui.'
             }
             acaoSecundaria={temFiltro ? { label: 'Limpar filtros', onClick: limparFiltros } : undefined}
-            acaoPrimaria={!temFiltro ? { label: 'Nova movimentação', onClick: () => router.push('/financeiro/movimentacoes/cadastrar') } : undefined}
+            acaoPrimaria={podeGerenciar && !temFiltro ? { label: 'Nova movimentação', onClick: () => router.push('/financeiro/movimentacoes/cadastrar') } : undefined}
           />
         ) : (
           <>
-            <CabecalhoTabela />
+            <CabecalhoTabela podeGerenciar={podeGerenciar} />
 
             <div className={`${styles.linhas} ${isFetching && !isLoading ? styles.listaAtualizando : ''}`}>
               {movimentacoes.map((mov) => (
-                <div key={mov.id} className={clsx(styles.linha, destaqueId === mov.id && styles.destacada)} onClick={() => abrirDetalhe(mov)}>
+                <div key={mov.id} className={clsx(styles.linha, !podeGerenciar && styles.semAcoes, destaqueId === mov.id && styles.destacada)} onClick={() => abrirDetalhe(mov)}>
                   <div className={styles.colDesc}>
                     <span className={styles.descTexto}>{mov.descricao || '—'}</span>
                     {mov.contribuintes.length > 0 && (
@@ -342,9 +345,11 @@ function MovimentacoesConteudo() {
                   <div className={`${styles.colValor} ${styles[varianteTipo(mov.tipo)]}`}>
                     {mov.tipo === 'SAIDA' && '- '}{formatarMoeda(mov.valor)}
                   </div>
-                  <div className={styles.colAcoes} onClick={(e) => e.stopPropagation()}>
-                    <MenuAcoes itens={acoesDaLinha(mov)} />
-                  </div>
+                  {podeGerenciar && (
+                    <div className={styles.colAcoes} onClick={(e) => e.stopPropagation()}>
+                      <MenuAcoes itens={acoesDaLinha(mov)} />
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -363,9 +368,9 @@ function MovimentacoesConteudo() {
       </div>
 
       {detalheId && (
-        <DrawerDetalheMovimentacao movimentacaoId={detalheId} onClose={fecharDetalhe} />
+        <DrawerDetalheMovimentacao movimentacaoId={detalheId} podeGerenciar={podeGerenciar} onClose={fecharDetalhe} />
       )}
-      {movArquivando && (
+      {podeGerenciar && movArquivando && (
         <ModalArquivarMovimentacao movimentacao={movArquivando} onClose={() => setMovArquivando(null)} />
       )}
     </div>

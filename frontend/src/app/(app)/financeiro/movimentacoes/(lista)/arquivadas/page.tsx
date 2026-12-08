@@ -12,7 +12,7 @@ import { EstadoErro } from '@/components/common/EstadoErro/EstadoErro'
 import { Skeleton } from '@/components/common/Skeleton/Skeleton'
 import { AcessoRestrito } from '@/components/common/AcessoRestrito/AcessoRestrito'
 import { useAuthStore } from '@/store/authStore'
-import { podeVerFinanceiro } from '@/lib/permissoes'
+import { podeGerenciarFinanceiro, podeVerFinanceiro } from '@/lib/permissoes'
 import { formatarMoeda, formatarData, rotuloTipo, varianteTipo } from '@/lib/formats/financeiro/movimentacaoFormat'
 import { DrawerDetalheMovimentacao } from '@/app/(app)/financeiro/movimentacoes/(lista)/(detalhe)/DrawerDetalheMovimentacao'
 import type { MovimentacaoArquivadaResponse } from '@/types/financeiro/movimentacao.type'
@@ -27,6 +27,7 @@ export default function MovimentacoesArquivadasPage() {
   const role = useAuthStore((s) => s.role)
   const capacidadesExtras = useAuthStore((s) => s.capacidadesExtras)
   const autorizado = podeVerFinanceiro(role, capacidadesExtras)
+  const podeGerenciar = podeGerenciarFinanceiro(role, capacidadesExtras)
   const { restaurar, isLoading: restaurando } = useRestaurarMovimentacao()
   const [excluindo, setExcluindo] = useState<MovimentacaoArquivadaResponse | null>(null)
   const [detalheId, setDetalheId] = useState<string | null>(null)
@@ -65,28 +66,30 @@ export default function MovimentacoesArquivadasPage() {
                 <p className={styles.detalhe}>{formatarMoeda(m.valor)} · {formatarData(m.dataMovimentacao)}</p>
               </div>
             </div>
-            <div className={styles.acoes} onClick={(e) => e.stopPropagation()}>
-              <button
-                className={styles.botaoRestaurar}
-                disabled={restaurando}
-                onClick={() => restaurar(m.id, m.descricao || rotuloTipo(m.tipo))}
-              >
-                <RotateCcw size={14} /> Restaurar
-              </button>
-              <button className={styles.botaoExcluir} onClick={() => setExcluindo(m)}>
-                <Trash2 size={14} /> Excluir definitivamente
-              </button>
-            </div>
+            {podeGerenciar && (
+              <div className={styles.acoes} onClick={(e) => e.stopPropagation()}>
+                <button
+                  className={styles.botaoRestaurar}
+                  disabled={restaurando}
+                  onClick={() => restaurar(m.id, m.descricao || rotuloTipo(m.tipo))}
+                >
+                  <RotateCcw size={14} /> Restaurar
+                </button>
+                <button className={styles.botaoExcluir} onClick={() => setExcluindo(m)}>
+                  <Trash2 size={14} /> Excluir definitivamente
+                </button>
+              </div>
+            )}
           </div>
         ))}
       </div>
 
-      {excluindo && (
+      {podeGerenciar && excluindo && (
         <ModalExcluirDefinitivo movimentacao={excluindo} onClose={() => setExcluindo(null)} />
       )}
 
       {detalheId && (
-        <DrawerDetalheMovimentacao movimentacaoId={detalheId} onClose={() => setDetalheId(null)} />
+        <DrawerDetalheMovimentacao movimentacaoId={detalheId} podeGerenciar={podeGerenciar} onClose={() => setDetalheId(null)} />
       )}
     </>
   )

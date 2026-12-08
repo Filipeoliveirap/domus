@@ -16,14 +16,18 @@ import { Colapsavel } from '@/components/common/Transicao/Colapsavel'
 import type { ContaResponse, StatusConta } from '@/types/contas-a-pagar'
 import styles from './ContasAPagarItem.module.css'
 
+export interface AcoesGerenciamentoConta {
+  editar: (conta: ContaResponse) => void
+  excluir: (conta: ContaResponse) => void
+  pagar: (conta: ContaResponse) => void
+  baixarRestante: (conta: ContaResponse) => void
+}
+
 interface Props {
   conta: ContaResponse
   destaqueId?: string | null
   onVerDetalhe?: (conta: ContaResponse) => void
-  onEditar: (conta: ContaResponse) => void
-  onExcluir: (conta: ContaResponse) => void
-  onPagar: (conta: ContaResponse) => void
-  onBaixarRestante: (conta: ContaResponse) => void
+  acoes?: AcoesGerenciamentoConta
   expandedId: string | null
   onToggle: (id: string) => void
 }
@@ -38,10 +42,7 @@ export function ContasAPagarItem({
   conta,
   destaqueId,
   onVerDetalhe,
-  onEditar,
-  onExcluir,
-  onPagar,
-  onBaixarRestante,
+  acoes,
   expandedId,
   onToggle,
 }: Props) {
@@ -58,7 +59,7 @@ export function ContasAPagarItem({
     >
       {/* Desktop: linha única */}
       <div
-        className={styles.linha}
+        className={clsx(styles.linha, !acoes && styles.somenteLeitura)}
         onClick={() => (onVerDetalhe ? onVerDetalhe(conta) : onToggle(conta.id))}
       >
         {/* Checkbox de seleção visual (futuro multi-select) */}
@@ -113,49 +114,54 @@ export function ContasAPagarItem({
           {conta.recorrencia && (
             <RefreshCw size={12} className={styles.iconeRecorrencia} aria-label="Conta recorrente" />
           )}
-        </div>
-
-        <div className={styles.acoes} onClick={(e) => e.stopPropagation()}>
-          {conta.anexoId && (
+          {!acoes && conta.anexoId && (
             <Paperclip size={14} className={styles.iconeAnexo} aria-label="Tem anexo" />
           )}
-          {conta.podeReceberPagamento && (
-            <button
-              className={styles.btnAcao}
-              onClick={(e) => { e.stopPropagation(); onPagar(conta) }}
-              aria-label="Registrar pagamento"
-              title="Registrar pagamento"
-            >
-              <Banknote size={15} />
-            </button>
-          )}
-          {conta.status === 'PARCIAL' && (
-            <button
-              className={styles.btnAcao}
-              onClick={(e) => { e.stopPropagation(); onBaixarRestante(conta) }}
-              aria-label="Baixar restante"
-              title="Baixar restante"
-            >
-              <CheckCircle size={15} />
-            </button>
-          )}
-          <button
-            className={styles.btnAcao}
-            onClick={(e) => { e.stopPropagation(); onEditar(conta) }}
-            aria-label="Editar conta"
-            title="Editar"
-          >
-            <Pencil size={15} />
-          </button>
-          <button
-            className={`${styles.btnAcao} ${styles.btnExcluir}`}
-            onClick={(e) => { e.stopPropagation(); onExcluir(conta) }}
-            aria-label="Excluir conta"
-            title="Excluir"
-          >
-            <Trash2 size={15} />
-          </button>
         </div>
+
+        {acoes && (
+          <div className={styles.acoes} onClick={(e) => e.stopPropagation()}>
+            {conta.anexoId && (
+              <Paperclip size={14} className={styles.iconeAnexo} aria-label="Tem anexo" />
+            )}
+            {conta.podeReceberPagamento && (
+              <button
+                className={styles.btnAcao}
+                onClick={(e) => { e.stopPropagation(); acoes.pagar(conta) }}
+                aria-label="Registrar pagamento"
+                title="Registrar pagamento"
+              >
+                <Banknote size={15} />
+              </button>
+            )}
+            {conta.status === 'PARCIAL' && (
+              <button
+                className={styles.btnAcao}
+                onClick={(e) => { e.stopPropagation(); acoes.baixarRestante(conta) }}
+                aria-label="Baixar restante"
+                title="Baixar restante"
+              >
+                <CheckCircle size={15} />
+              </button>
+            )}
+            <button
+              className={styles.btnAcao}
+              onClick={(e) => { e.stopPropagation(); acoes.editar(conta) }}
+              aria-label="Editar conta"
+              title="Editar"
+            >
+              <Pencil size={15} />
+            </button>
+            <button
+              className={`${styles.btnAcao} ${styles.btnExcluir}`}
+              onClick={(e) => { e.stopPropagation(); acoes.excluir(conta) }}
+              aria-label="Excluir conta"
+              title="Excluir"
+            >
+              <Trash2 size={15} />
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Mobile: card expandido */}
@@ -248,38 +254,40 @@ export function ContasAPagarItem({
           </div>
         </Colapsavel>
 
-        <div className={styles.cardActions} onClick={(e) => e.stopPropagation()}>
-          {conta.podeReceberPagamento && (
+        {acoes && (
+          <div className={styles.cardActions} onClick={(e) => e.stopPropagation()}>
+            {conta.podeReceberPagamento && (
+              <button
+                className={`${styles.btnCard} ${styles.btnPagar}`}
+                onClick={() => acoes.pagar(conta)}
+                aria-label="Registrar pagamento"
+              >
+                <Banknote size={14} /> Pagamento
+              </button>
+            )}
+            {conta.status === 'PARCIAL' && (
+              <button
+                className={`${styles.btnCard} ${styles.btnBaixar}`}
+                onClick={() => acoes.baixarRestante(conta)}
+                aria-label="Baixar restante"
+              >
+                <CheckCircle size={14} /> Baixar restante
+              </button>
+            )}
             <button
-              className={`${styles.btnCard} ${styles.btnPagar}`}
-              onClick={() => onPagar(conta)}
-              aria-label="Registrar pagamento"
+              className={`${styles.btnCard} ${styles.btnEditar}`}
+              onClick={() => acoes.editar(conta)}
             >
-              <Banknote size={14} /> Pagamento
+              <Pencil size={14} /> Editar
             </button>
-          )}
-          {conta.status === 'PARCIAL' && (
             <button
-              className={`${styles.btnCard} ${styles.btnBaixar}`}
-              onClick={() => onBaixarRestante(conta)}
-              aria-label="Baixar restante"
+              className={`${styles.btnCard} ${styles.btnExcluir}`}
+              onClick={() => acoes.excluir(conta)}
             >
-              <CheckCircle size={14} /> Baixar restante
+              <Trash2 size={14} /> Excluir
             </button>
-          )}
-          <button
-            className={`${styles.btnCard} ${styles.btnEditar}`}
-            onClick={() => onEditar(conta)}
-          >
-            <Pencil size={14} /> Editar
-          </button>
-          <button
-            className={`${styles.btnCard} ${styles.btnExcluir}`}
-            onClick={() => onExcluir(conta)}
-          >
-            <Trash2 size={14} /> Excluir
-          </button>
-        </div>
+          </div>
+        )}
       </div>
     </div>
   )

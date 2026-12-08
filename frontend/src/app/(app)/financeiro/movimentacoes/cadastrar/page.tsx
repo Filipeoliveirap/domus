@@ -7,17 +7,13 @@ import { MovimentacaoForm } from '@/components/module/movimentacoes/Movimentacao
 import styles from './cadastrar.module.css'
 import { AcessoRestrito } from '@/components/common/AcessoRestrito/AcessoRestrito'
 import { useAuthStore } from '@/store/authStore'
-import { podeVerFinanceiro } from '@/lib/permissoes'
+import { podeGerenciarFinanceiro } from '@/lib/permissoes'
 
 export default function CadastrarMovimentacaoPage() {
   const hidratado = useAuthStore((s) => s.hidratado)
   const role = useAuthStore((s) => s.role)
   const capacidadesExtras = useAuthStore(s => s.capacidadesExtras)
-  const autorizado = podeVerFinanceiro(role, capacidadesExtras)
-
-  const form = useMovimentacaoForm({
-    onSuccess: () => {},
-  })
+  const autorizado = podeGerenciarFinanceiro(role, capacidadesExtras)
 
   if (!hidratado) {
     return <div className={styles.pagina} />
@@ -26,6 +22,14 @@ export default function CadastrarMovimentacaoPage() {
   if (!autorizado) {
     return <AcessoRestrito />
   }
+
+  return <FormularioCadastro />
+}
+
+function FormularioCadastro() {
+  const form = useMovimentacaoForm({
+    onSuccess: () => {},
+  })
 
   return (
     <div className={`${styles.pagina} ${form.saindo ? 'saida-formulario' : ''}`}>

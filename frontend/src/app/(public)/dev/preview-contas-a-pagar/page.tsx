@@ -163,7 +163,7 @@ export default function PreviewContasAPagarPage() {
         </span>
       </div>
 
-      <ContasAPagarPage />
+      <ContasAPagarPage podeGerenciar />
     </div>
   )
 }

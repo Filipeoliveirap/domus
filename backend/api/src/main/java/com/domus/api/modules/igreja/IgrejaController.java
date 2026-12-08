@@ -14,6 +14,7 @@ import com.domus.api.shared.web.ClienteIpResolver;
 import com.domus.api.modules.termos.TermoAceiteService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -68,6 +69,15 @@ public class IgrejaController {
     public ResponseEntity<RotulosDTO> atualizarRotulos(
             @RequestBody @Valid RotulosRequest data) {
         return ResponseEntity.ok(igrejaService.atualizarRotulos(usuarioAutenticado.getIgrejaId(), data));
+    }
+
+    public record ConsultaFinanceiraRequest(@NotNull Boolean habilitada) {}
+
+    @PutMapping("/minha/consulta-financeira")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void atualizarConsultaFinanceira(@RequestBody @Valid ConsultaFinanceiraRequest data) {
+        igrejaService.atualizarConsultaFinanceira(
+                usuarioAutenticado.getIgrejaId(), usuarioAutenticado.getUsuarioId(), data.habilitada());
     }
 
     /** Só a logo — salva assim que o recorte é confirmado, sem esperar o resto do formulário. */

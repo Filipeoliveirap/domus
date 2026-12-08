@@ -30,16 +30,16 @@ export function podeGerenciarPessoas(r: Role | null | undefined, c?: string[] | 
 
 export const podeGerenciarEventos = (r: Role | null | undefined) => tem(r, GESTORES)
 
-export function podeVerFinanceiro(r: Role | null | undefined): boolean
-export function podeVerFinanceiro(r: Role | null | undefined, c: string[] | null | undefined): boolean
-export function podeVerFinanceiro(r: Role | null | undefined, c?: string[] | null | undefined): boolean {
-  return c !== undefined ? temCapacidade(r, c, SO_ADMIN, 'TESOUREIRO') : tem(r, SO_ADMIN)
+export function podeGerenciarFinanceiro(r: Role | null | undefined, c?: string[] | null): boolean {
+  return temCapacidade(r, c, SO_ADMIN, 'TESOUREIRO')
 }
 
-export function podeVerUsuariosEFinanceiroNaBuscaGlobal(r: Role | null | undefined): boolean
-export function podeVerUsuariosEFinanceiroNaBuscaGlobal(r: Role | null | undefined, c: string[] | null | undefined): boolean
-export function podeVerUsuariosEFinanceiroNaBuscaGlobal(r: Role | null | undefined, c?: string[] | null | undefined): boolean {
-  return c !== undefined ? temCapacidade(r, c, SO_ADMIN, 'TESOUREIRO') : tem(r, SO_ADMIN)
+export function podeVerFinanceiro(r: Role | null | undefined, c?: string[] | null): boolean {
+  return podeGerenciarFinanceiro(r, c) || c?.includes('FINANCEIRO_LEITURA') === true
+}
+
+export function podeVerUsuariosNaBuscaGlobal(r: Role | null | undefined, c?: string[] | null): boolean {
+  return temCapacidade(r, c, SO_ADMIN, 'TESOUREIRO')
 }
 
 export const podeGerenciarUsuarios = (r: Role | null | undefined) => tem(r, SO_ADMIN)
